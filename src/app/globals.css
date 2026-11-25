@@ -1,0 +1,327 @@
+@import "tailwindcss";
+
+/* ============================================================
+ * ALTYN URPAQ — «Сказочный лес»
+ * Только светлая тема. Никаких dark:-классов и prefers-color-scheme.
+ * ============================================================ */
+
+@theme {
+  --color-leaf: #80bb69;
+  --color-leaf-dark: #5a9a47;
+  --color-forest: #2f5a2a;
+  --color-moss: #b9dda1;
+  --color-sun: #f6cc55;
+  --color-sun-dark: #e0a92a;
+  --color-peach: #efa47f;
+  --color-peach-dark: #d97f57;
+  --color-cream: #fff9ed;
+  --color-bark: #8d5f3c;
+  --color-cocoa: #5b3e2a;
+  --color-sky: #cfe9f5;
+  --color-lilac: #e4d6f5;
+  --color-rose: #f8c9c4;
+
+  --font-sans: var(--font-nunito), "Nunito", system-ui, sans-serif;
+  --font-display: var(--font-nunito), "Nunito", system-ui, sans-serif;
+
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-soft: cubic-bezier(0.45, 0, 0.25, 1);
+}
+
+:root {
+  color-scheme: light only;
+  --header-h: 60px;
+  background: #fff9ed;
+  color: #2f3a28;
+}
+@media (min-width: 1024px) {
+  :root {
+    --header-h: 64px;
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: var(--header-h);
+  -webkit-text-size-adjust: 100%;
+  overflow-x: hidden;
+}
+body {
+  margin: 0;
+  background: #fff9ed;
+  color: #2f3a28;
+  font-family: var(--font-sans);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  /* одинаковая высота для кириллицы и казахских букв (Ә Ғ Қ Ң Ө Ұ Ү І Һ) */
+  font-feature-settings: "kern" 1;
+}
+img,
+svg,
+video {
+  max-width: 100%;
+}
+::selection {
+  background: #f6cc55;
+  color: #2f5a2a;
+}
+:focus-visible {
+  outline: 3px solid #efa47f;
+  outline-offset: 3px;
+  border-radius: 12px;
+}
+
+/* ---------- Секции ---------- */
+.section {
+  position: relative;
+  /* отступ под шапку задаёт html { scroll-padding-top } — здесь не дублируем */
+  overflow: hidden;
+  isolation: isolate;
+}
+@media (min-width: 1024px) {
+  .section-screen {
+    min-height: calc(100svh - var(--header-h));
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+}
+
+/* Заголовки масштабируются по высоте экрана на десктопе */
+.title-xl {
+  font-size: clamp(2.6rem, 11vw, 3.6rem);
+  line-height: 0.95;
+}
+.title-lg {
+  font-size: clamp(1.75rem, 7.5vw, 2.25rem);
+  line-height: 1.05;
+}
+.lead {
+  font-size: clamp(0.95rem, 3.8vw, 1.05rem);
+}
+@media (min-width: 1024px) {
+  .title-xl {
+    font-size: clamp(3.2rem, 10.5vh, 6.4rem);
+  }
+  .title-lg {
+    font-size: clamp(2rem, 5.4vh, 3.2rem);
+  }
+  .lead {
+    font-size: clamp(0.95rem, 2.2vh, 1.2rem);
+  }
+}
+
+/* ---------- Органические формы ---------- */
+.blob-a { border-radius: 63% 37% 54% 46% / 55% 48% 52% 45%; }
+.blob-b { border-radius: 42% 58% 70% 30% / 45% 45% 55% 55%; }
+.blob-c { border-radius: 50% 50% 34% 66% / 56% 68% 32% 44%; }
+.blob-d { border-radius: 38% 62% 45% 55% / 62% 38% 62% 38%; }
+.blob-e { border-radius: 70% 30% 50% 50% / 30% 50% 50% 70%; }
+.blob-f { border-radius: 55% 45% 40% 60% / 40% 60% 45% 55%; }
+.egg { border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; }
+.arch { border-radius: 999px 999px 28px 28px; }
+.leaf-shape { border-radius: 0 70% 0 70%; }
+.leaf-shape-r { border-radius: 70% 0 70% 0; }
+.pebble { border-radius: 58% 42% 52% 48% / 60% 55% 45% 40%; }
+
+.morph {
+  animation: morph 14s var(--ease-soft) infinite alternate;
+}
+@keyframes morph {
+  0% { border-radius: 63% 37% 54% 46% / 55% 48% 52% 45%; }
+  50% { border-radius: 45% 55% 40% 60% / 60% 40% 60% 40%; }
+  100% { border-radius: 55% 45% 62% 38% / 42% 58% 42% 58%; }
+}
+
+/* Волнистая граница (маска) */
+.wavy-top {
+  -webkit-mask: radial-gradient(14px at 50% 0, #0000 98%, #000) 50% / 26px 100%;
+  mask: radial-gradient(14px at 50% 0, #0000 98%, #000) 50% / 26px 100%;
+}
+
+/* Точечный узор */
+.dots {
+  background-image: radial-gradient(rgba(128, 187, 105, 0.22) 1.6px, transparent 1.7px);
+  background-size: 22px 22px;
+}
+
+/* ---------- Анимации ---------- */
+
+/* Облака плывут: медленный старт и медленная остановка */
+.drift { animation: drift 38s var(--ease-soft) infinite alternate; }
+.drift-slow { animation: drift 56s var(--ease-soft) infinite alternate-reverse; }
+@keyframes drift {
+  from { transform: translateX(-6vw); }
+  to { transform: translateX(6vw); }
+}
+
+/* Листочки качаются вокруг черешка */
+.sway { animation: sway 4.6s var(--ease-soft) infinite alternate; transform-origin: 50% 100%; }
+.sway-alt { animation: sway 5.8s var(--ease-soft) infinite alternate-reverse; transform-origin: 50% 100%; }
+@keyframes sway {
+  from { transform: rotate(-7deg); }
+  to { transform: rotate(7deg); }
+}
+
+/* Прыжок зверька: подготовка → растяжение → приземление (squash) → дотяжка */
+.hop { animation: hop 3.6s var(--ease-soft) infinite; transform-origin: 50% 100%; }
+.hop-late { animation: hop 4.4s var(--ease-soft) 1.2s infinite; transform-origin: 50% 100%; }
+@keyframes hop {
+  0%, 55%, 100% { transform: translateY(0) scale(1, 1); }
+  62% { transform: translateY(0) scale(1.1, 0.88); }
+  72% { transform: translateY(-16%) scale(0.92, 1.08); }
+  80% { transform: translateY(-20%) scale(1, 1); }
+  88% { transform: translateY(0) scale(1.12, 0.86); }
+  94% { transform: translateY(0) scale(0.97, 1.03); }
+}
+
+/* Мягкое парение */
+.bob { animation: bob 5s var(--ease-soft) infinite alternate; }
+.bob-late { animation: bob 6.2s var(--ease-soft) 0.8s infinite alternate; }
+@keyframes bob {
+  from { transform: translateY(-4px) rotate(-2deg); }
+  to { transform: translateY(5px) rotate(2deg); }
+}
+
+/* Полёт по дуге (бабочка, птичка) */
+.arc-fly { animation: arc-fly 11s var(--ease-soft) infinite; }
+@keyframes arc-fly {
+  0% { transform: translate(0, 0) rotate(0); }
+  25% { transform: translate(24px, -18px) rotate(6deg); }
+  50% { transform: translate(48px, -4px) rotate(-4deg); }
+  75% { transform: translate(22px, 12px) rotate(4deg); }
+  100% { transform: translate(0, 0) rotate(0); }
+}
+
+.spin-slow { animation: spin 40s linear infinite; transform-origin: center; transform-box: fill-box; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.blink { animation: blink 5s infinite; transform-origin: center; transform-box: fill-box; }
+@keyframes blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
+}
+
+/* Покачивание при наведении (secondary action) */
+.wiggle-on-hover:hover .wiggle-target,
+.wiggle-on-hover:focus-visible .wiggle-target {
+  animation: wiggle 0.7s var(--ease-soft);
+}
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-8deg) scale(1.06); }
+  55% { transform: rotate(6deg) scale(1.04); }
+  80% { transform: rotate(-2deg); }
+}
+
+/* Кнопки: подъём, затем squash при нажатии */
+.btn-bouncy {
+  transition: transform 0.35s var(--ease-bounce), box-shadow 0.3s var(--ease-soft), background-color 0.3s;
+  will-change: transform;
+}
+.btn-bouncy:hover { transform: translateY(-3px) scale(1.03); }
+.btn-bouncy:active { transform: translateY(1px) scale(1.05, 0.93); transition-duration: 0.1s; }
+
+/* Пульс WhatsApp */
+.pulse-ring::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: inherit;
+  border: 3px solid rgba(128, 187, 105, 0.55);
+  animation: pulse-ring 2.4s var(--ease-soft) infinite;
+  pointer-events: none;
+}
+@keyframes pulse-ring {
+  0% { transform: scale(0.95); opacity: 0.9; }
+  70%, 100% { transform: scale(1.15); opacity: 0; }
+}
+
+/* Появление при прокрутке */
+.reveal {
+  opacity: 0;
+  transition: opacity 0.7s var(--ease-soft), transform 0.8s var(--ease-bounce);
+}
+.reveal-up { transform: translateY(26px); }
+.reveal-pop { transform: scale(0.85) rotate(-3deg); }
+.reveal-left { transform: translateX(-30px); }
+.reveal-right { transform: translateX(30px); }
+.reveal.is-shown { opacity: 1; transform: none; }
+
+/* Меню */
+.menu-panel {
+  transform-origin: top right;
+  transition: clip-path 0.55s var(--ease-soft), opacity 0.3s;
+  clip-path: circle(0% at calc(100% - 36px) 30px);
+}
+.menu-panel.open { clip-path: circle(150% at calc(100% - 36px) 30px); }
+.menu-item {
+  opacity: 0;
+  transform: translateY(14px) scale(0.96);
+  transition: opacity 0.4s var(--ease-soft), transform 0.5s var(--ease-bounce);
+}
+.menu-panel.open .menu-item { opacity: 1; transform: none; }
+
+.burger span {
+  transition: transform 0.45s var(--ease-bounce), opacity 0.2s, width 0.3s var(--ease-soft);
+}
+
+/* Лайтбокс */
+.lightbox-enter { animation: lb-in 0.35s var(--ease-soft); }
+@keyframes lb-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.lightbox-img { animation: lb-img 0.45s var(--ease-bounce); }
+@keyframes lb-img {
+  from { opacity: 0; transform: scale(0.92); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Тропинка питания: «бегущий» пунктир */
+.path-dash { stroke-dasharray: 2 18; animation: dash 3s linear infinite; }
+@keyframes dash { to { stroke-dashoffset: -40; } }
+
+/* ---------- Уважение к prefers-reduced-motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .reveal { opacity: 1; transform: none; }
+}
+
+/* ---------- Сетка главного экрана: разные композиции ---------- */
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-areas: "head" "photo" "info";
+  row-gap: 1.1rem;
+}
+.hero-head { grid-area: head; }
+.hero-photo { grid-area: photo; }
+.hero-info { grid-area: info; }
+@media (min-width: 1024px) {
+  .hero-grid {
+    grid-template-columns: 1.05fr 1fr;
+    grid-template-rows: auto auto;
+    grid-template-areas: "head photo" "info photo";
+    column-gap: clamp(2rem, 4vw, 4rem);
+    row-gap: clamp(0.8rem, 2.4vh, 1.6rem);
+    align-content: center;
+  }
+  .hero-head { align-self: end; }
+  .hero-info { align-self: start; }
+}
+
+.hero-letter {
+  transition: transform 0.5s var(--ease-bounce);
+}
+.hero-letter:hover {
+  transform: translateY(-8px) scale(1.12, 0.94);
+}
