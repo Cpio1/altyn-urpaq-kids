@@ -9,13 +9,13 @@ import { PhoneIcon, WhatsAppIcon } from "./decor/Icons";
 function Logo() {
   return (
     <svg aria-hidden viewBox="0 0 44 44" className="h-9 w-9 shrink-0 lg:h-10 lg:w-10">
-      <path d="M22 3c11 0 19 8 19 19s-8 19-19 19S3 33 3 22 11 3 22 3z" fill="#F6CC55" />
+      <path d="M22 3c11 0 19 8 19 19s-8 19-19 19S3 33 3 22 11 3 22 3z" fill="#FFD43B" />
       <path d="M20 38c1-6 1-10 0-14h4c-1 4-1 8 0 14z" fill="#8D5F3C" />
-      <circle cx="22" cy="18" r="10" fill="#80BB69" />
-      <circle cx="15" cy="23" r="6" fill="#80BB69" />
-      <circle cx="29" cy="23" r="6" fill="#80BB69" />
+      <circle cx="22" cy="18" r="10" fill="#65B849" />
+      <circle cx="15" cy="23" r="6" fill="#65B849" />
+      <circle cx="29" cy="23" r="6" fill="#65B849" />
       <circle cx="19" cy="15" r="3" fill="#fff" opacity=".35" />
-      <circle cx="26" cy="20" r="1.8" fill="#EFA47F" />
+      <circle cx="26" cy="20" r="1.8" fill="#FF9854" />
     </svg>
   );
 }
@@ -152,7 +152,7 @@ export function Header() {
           </div>
         </div>
         <svg aria-hidden viewBox="0 0 1440 14" preserveAspectRatio="none" className="absolute inset-x-0 -bottom-[10px] h-[11px] w-full">
-          <path d="M0 0h1440v4c-40 0-60 8-100 8s-60-8-100-8-60 8-100 8-60-8-100-8-60 8-100 8-60-8-100-8-60 8-100 8-60-8-100-8-60 8-100 8-60-8-100-8-60 8-100 8-60-8-100-8-60 8-100 8-60-8-100-8-60 8-100 8S40 4 0 4z" fill={scrolled || open ? "rgba(255,249,237,.95)" : "rgba(255,249,237,.7)"} />
+          <path d="M0 0h1440v4c-40 0-60 8-100 8s-60-8-100-8-60 8-100 8-60-8-100-8-60 8-100 8-60-8-100-8-60 8-100 8-60-8-100-8-60 8-100 8-60-8-100-8-60 8-100 8-60-8-100-8-60 8-100 8-60-8-100-8-60 8-100 8S40 4 0 4z" fill={scrolled || open ? "rgba(255,248,231,.95)" : "rgba(255,248,231,.7)"} />
         </svg>
       </div>
 
@@ -169,7 +169,7 @@ export function Header() {
           <Sun className="absolute top-[calc(var(--header-h)+8px)] right-5 h-14 w-14 opacity-90" />
           <RoundTree className="sway absolute right-4 bottom-6 h-24 w-20" />
           <Mushroom className="absolute right-24 bottom-6 h-9 w-9" />
-          <Flower className="sway-alt absolute bottom-6 left-24 h-10 w-8" color="#F6CC55" center="#EFA47F" />
+          <Flower className="sway-alt absolute bottom-6 left-24 h-10 w-8" color="#FFD43B" center="#FF9854" />
           <Hedgehog className="hop absolute bottom-6 left-5 h-10 w-14" />
         </div>
         <nav aria-label="Mobile" className="relative px-6 pb-44">
@@ -185,7 +185,7 @@ export function Header() {
                     className={`flex items-center gap-3 rounded-full py-2.5 pr-4 text-xl font-extrabold text-forest ${active === id ? "translate-x-1" : ""}`}
                   >
                     <span className={`${shapes[i]} ${colors[i]} flex h-10 w-10 shrink-0 items-center justify-center`}>
-                      <Leaf className="h-5 w-4" color="#5A9A47" />
+                      <Leaf className="h-5 w-4" color="#479A2E" />
                     </span>
                     {t.nav[id]}
                   </a>
@@ -195,13 +195,19 @@ export function Header() {
           </ul>
           <div className="menu-item mt-6 flex flex-wrap items-center gap-3" style={{ transitionDelay: open ? "560ms" : "0ms" }}>
             <LangSwitch className="sm:hidden" />
-            <a href={site.whatsapp} target="_blank" rel="noopener noreferrer" className="btn-bouncy blob-d flex h-11 items-center gap-2 bg-leaf px-4 font-extrabold text-white">
+            <a href={site.whatsapp} target="_blank" rel="noopener noreferrer" className="btn-bouncy blob-d flex h-11 items-center gap-2 bg-leaf-dark px-4 font-extrabold text-white hover:bg-leaf-deep">
               <WhatsAppIcon className="h-5 w-5" /> WhatsApp
             </a>
-            <a href={site.phone.href} aria-label={t.hero.call} className="btn-bouncy blob-b flex h-11 w-11 items-center justify-center bg-peach text-white">
-              <PhoneIcon className="h-5 w-5" />
-            </a>
           </div>
+          <ul className="menu-item mt-4 flex flex-col gap-2" style={{ transitionDelay: open ? "620ms" : "0ms" }}>
+            {[site.phone, site.phone2].map((p, i) => (
+              <li key={p.href}>
+                <a href={p.href} className={`btn-bouncy ${i ? "blob-c bg-sky" : "blob-b bg-peach"} inline-flex h-11 items-center gap-2 px-4 font-extrabold whitespace-nowrap text-cocoa`}>
+                  <PhoneIcon className="h-5 w-5" /> {p.display}
+                </a>
+              </li>
+            ))}
+          </ul>
         </nav>
       </div>
     </header>

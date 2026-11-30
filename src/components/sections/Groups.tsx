@@ -12,14 +12,14 @@ function BaiterekTree({ className }: { className?: string }) {
     <svg aria-hidden viewBox="0 0 160 170" className={className}>
       <path d="M72 168c4-30 4-56 0-80h16c-4 24-4 50 0 80z" fill="#8D5F3C" />
       <path d="M80 120c-14-6-24-16-30-28M80 108c12-6 22-14 28-26" stroke="#8D5F3C" strokeWidth="6" strokeLinecap="round" fill="none" />
-      <path d="M80 6c34 0 62 18 70 46 4 14-6 24-20 24 10 8 8 22-6 26-10 3-20 0-26-6-6 8-30 8-36 0-6 6-16 9-26 6-14-4-16-18-6-26-14 0-24-10-20-24C18 24 46 6 80 6z" fill="#5A9A47" />
-      <path d="M80 18c26 0 46 12 54 32-14-8-30-10-54-10s-40 2-54 10c8-20 28-32 54-32z" fill="#80BB69" />
-      <circle cx="80" cy="44" r="14" fill="#F6CC55" />
+      <path d="M80 6c34 0 62 18 70 46 4 14-6 24-20 24 10 8 8 22-6 26-10 3-20 0-26-6-6 8-30 8-36 0-6 6-16 9-26 6-14-4-16-18-6-26-14 0-24-10-20-24C18 24 46 6 80 6z" fill="#479A2E" />
+      <path d="M80 18c26 0 46 12 54 32-14-8-30-10-54-10s-40 2-54 10c8-20 28-32 54-32z" fill="#65B849" />
+      <circle cx="80" cy="44" r="14" fill="#FFD43B" />
       <circle cx="76" cy="40" r="4" fill="#fff" opacity=".6" />
-      <circle cx="40" cy="62" r="5" fill="#EFA47F" />
-      <circle cx="120" cy="64" r="5" fill="#EFA47F" />
-      <circle cx="60" cy="82" r="4" fill="#F6CC55" />
-      <circle cx="104" cy="84" r="4" fill="#F6CC55" />
+      <circle cx="40" cy="62" r="5" fill="#FF9854" />
+      <circle cx="120" cy="64" r="5" fill="#FF9854" />
+      <circle cx="60" cy="82" r="4" fill="#FFD43B" />
+      <circle cx="104" cy="84" r="4" fill="#FFD43B" />
     </svg>
   );
 }
@@ -28,9 +28,9 @@ function FlowerFrame({ className }: { className?: string }) {
   return (
     <svg aria-hidden viewBox="0 0 200 200" className={className} preserveAspectRatio="none">
       {Array.from({ length: 8 }).map((_, i) => (
-        <ellipse key={i} cx="100" cy="46" rx="44" ry="48" fill={i % 2 ? "#F6CC55" : "#F7B865"} transform={`rotate(${i * 45} 100 100)`} />
+        <ellipse key={i} cx="100" cy="46" rx="44" ry="48" fill={i % 2 ? "#FFD43B" : "#FFAD48"} transform={`rotate(${i * 45} 100 100)`} />
       ))}
-      <circle cx="100" cy="100" r="70" fill="#FDE3A4" />
+      <circle cx="100" cy="100" r="70" fill="#FFE38A" />
     </svg>
   );
 }
@@ -62,14 +62,14 @@ export function Groups() {
     <section id="groups" aria-labelledby="groups-title" className="section section-screen bg-cream py-14 lg:py-[4vh]">
       <Sky
         clouds={[
-          { top: "5%", left: "6%", w: "64px", color: "#E4D6F5" },
-          { top: "10%", left: "82%", w: "76px", color: "#CFE9F5", slow: true },
-          { top: "48%", left: "48%", w: "44px", color: "#FDE7C8", hideMobile: true },
+          { top: "5%", left: "6%", w: "64px", color: "#D9C6F6" },
+          { top: "10%", left: "82%", w: "76px", color: "#B0E2FB", slow: true },
+          { top: "48%", left: "48%", w: "44px", color: "#FFDFAE", hideMobile: true },
         ]}
       />
       <div aria-hidden className="dots pointer-events-none absolute inset-0 -z-10 opacity-40" />
       <div className="mx-auto w-full max-w-7xl px-4 lg:px-8">
-        <SectionTitle id="groups-title" title={t.groups.title} lead={t.groups.lead} accent="#EFA47F" />
+        <SectionTitle id="groups-title" title={t.groups.title} lead={t.groups.lead} accent="#FF9854" />
 
         {/* ---------- Десктоп: три разные композиции ---------- */}
         <div className="mt-[3vh] hidden h-[min(60vh,500px)] grid-cols-3 items-end gap-[3vw] lg:grid">
@@ -82,7 +82,7 @@ export function Groups() {
             <div className="absolute inset-x-0 bottom-[8%] text-center">
               <GroupText k="baiterek" badge="bg-forest" nameColor="text-forest" />
             </div>
-            <Grass className="absolute bottom-0 left-[6%] w-[22%]" color="#5A9A47" />
+            <Grass className="absolute bottom-0 left-[6%] w-[22%]" color="#479A2E" />
           </Reveal>
 
           {/* Балауса */}
@@ -93,24 +93,24 @@ export function Groups() {
                 <GroupText k="balausa" badge="bg-[#C0663D]" nameColor="text-[#B4642F]" />
               </div>
             </div>
-            <Tulip className="wiggle-target sway absolute top-[2%] left-[16%] w-[10%]" color="#EFA47F" />
-            <Flower className="sway-alt absolute top-[4%] right-[14%] w-[11%]" color="#F6CC55" center="#EFA47F" />
+            <Tulip className="wiggle-target sway absolute top-[2%] left-[16%] w-[10%]" color="#FF9854" />
+            <Flower className="sway-alt absolute top-[4%] right-[14%] w-[11%]" color="#FFD43B" center="#FF9854" />
             <Sprout className="sway absolute top-[0%] left-[44%] w-[12%]" />
             <Butterfly className="arc-fly absolute top-[14%] right-[38%] w-[10%]" />
-            <Flower className="sway absolute -bottom-[1%] -left-[2%] w-[9%]" color="#EFA47F" />
+            <Flower className="sway absolute -bottom-[1%] -left-[2%] w-[9%]" color="#FF9854" />
             <Sprout className="sway-alt absolute right-[0%] bottom-[0%] w-[11%]" />
           </Reveal>
 
           {/* Балапан */}
           <Reveal variant="up" delay={240} className="wiggle-on-hover relative h-full">
-            <div className="egg absolute inset-x-[6%] bottom-0 h-[78%] bg-gradient-to-b from-[#FFF1C2] to-[#FBDF8E] shadow-[0_20px_40px_-28px_rgba(224,169,42,.9)]" />
+            <div className="egg absolute inset-x-[6%] bottom-0 h-[78%] bg-gradient-to-b from-[#FFEDA8] to-[#FFDF6E] shadow-[0_20px_40px_-28px_rgba(224,169,42,.9)]" />
             <Chick className="wiggle-target hop absolute top-[2%] left-1/2 w-[34%] -translate-x-1/2" />
             <div className="absolute inset-x-0 bottom-[14%] text-center">
               <GroupText k="balapan" badge="bg-[#A87A10]" nameColor="text-[#A87A10]" />
             </div>
             <Ladybug className="bob absolute right-[12%] bottom-[44%] w-[8%]" />
             <svg aria-hidden viewBox="0 0 40 30" className="absolute bottom-[2%] left-[8%] w-[13%]">
-              <path d="M4 14c0 8 7 14 16 14s16-6 16-14l-5 4-5-6-6 6-6-6-5 6z" fill="#FFF9ED" stroke="#E9DCC3" strokeWidth="1.5" />
+              <path d="M4 14c0 8 7 14 16 14s16-6 16-14l-5 4-5-6-6 6-6-6-5 6z" fill="#FFF8E7" stroke="#E9DCC3" strokeWidth="1.5" />
             </svg>
           </Reveal>
         </div>
@@ -118,20 +118,20 @@ export function Groups() {
         {/* ---------- Мобильная версия: «ветка» с тремя домиками ---------- */}
         <div className="relative mt-8 flex flex-col gap-5 lg:hidden">
           <svg aria-hidden viewBox="0 0 20 300" preserveAspectRatio="none" className="absolute top-4 bottom-4 left-1/2 -z-10 h-[calc(100%-2rem)] w-5 -translate-x-1/2">
-            <path d="M10 0c-8 50 8 100 0 150s8 100 0 150" stroke="#B9DDA1" strokeWidth="6" fill="none" strokeLinecap="round" strokeDasharray="1 12" />
+            <path d="M10 0c-8 50 8 100 0 150s8 100 0 150" stroke="#A3DA86" strokeWidth="6" fill="none" strokeLinecap="round" strokeDasharray="1 12" />
           </svg>
 
           <Reveal variant="left" className="blob-a relative flex items-center gap-3 bg-gradient-to-br from-moss to-leaf/80 py-5 pr-4 pl-3">
-            <RoundTree className="sway w-[30%] max-w-[110px] shrink-0" color="#5A9A47" />
+            <RoundTree className="sway w-[30%] max-w-[110px] shrink-0" color="#479A2E" />
             <div>
               <GroupText k="baiterek" badge="bg-forest" nameColor="text-forest" />
             </div>
           </Reveal>
 
-          <Reveal variant="right" className="blob-c relative flex flex-row-reverse items-center gap-3 bg-gradient-to-bl from-[#FDE3A4] to-[#F7B865] py-5 pr-3 pl-5 text-right">
+          <Reveal variant="right" className="blob-c relative flex flex-row-reverse items-center gap-3 bg-gradient-to-bl from-[#FFE38A] to-[#FFAD48] py-5 pr-3 pl-5 text-right">
             <div className="relative w-[28%] max-w-[100px] shrink-0">
-              <Flower className="sway w-[60%]" color="#EFA47F" />
-              <Tulip className="sway-alt absolute right-0 bottom-0 w-[38%]" color="#FFF9ED" />
+              <Flower className="sway w-[60%]" color="#FF9854" />
+              <Tulip className="sway-alt absolute right-0 bottom-0 w-[38%]" color="#FFF8E7" />
               <Sprout className="absolute bottom-0 left-[-6%] w-[34%]" />
             </div>
             <div>
@@ -139,7 +139,7 @@ export function Groups() {
             </div>
           </Reveal>
 
-          <Reveal variant="left" className="egg relative flex items-center gap-3 bg-gradient-to-b from-[#FFF1C2] to-[#FBDF8E] py-6 pr-4 pl-4">
+          <Reveal variant="left" className="egg relative flex items-center gap-3 bg-gradient-to-b from-[#FFEDA8] to-[#FFDF6E] py-6 pr-4 pl-4">
             <Chick className="hop w-[28%] max-w-[96px] shrink-0" />
             <div>
               <GroupText k="balapan" badge="bg-[#A87A10]" nameColor="text-[#8A6410]" />
@@ -147,7 +147,7 @@ export function Groups() {
           </Reveal>
         </div>
       </div>
-      <Wave color="#FDF1D6" />
+      <Wave color="#FFF0C6" />
     </section>
   );
 }

@@ -21,25 +21,25 @@ const facts: { key: FactKey; bg: string; shape: string; pos: string; delay: numb
 function StoryTree({ className }: { className?: string }) {
   return (
     <svg aria-hidden viewBox="0 0 300 320" className={className}>
-      <ellipse cx="150" cy="306" rx="120" ry="12" fill="#80BB69" opacity=".35" />
+      <ellipse cx="150" cy="306" rx="120" ry="12" fill="#65B849" opacity=".35" />
       <path d="M128 306c8-40 8-80 2-120h40c-6 40-6 80 2 120z" fill="#8D5F3C" />
       <path d="M150 230c-24-10-44-30-56-54M152 210c22-8 40-26 50-48" stroke="#8D5F3C" strokeWidth="10" strokeLinecap="round" fill="none" />
       {/* дупло-окошко */}
       <ellipse cx="150" cy="262" rx="12" ry="16" fill="#5B3E2A" />
-      <ellipse cx="150" cy="262" rx="7" ry="10" fill="#F6CC55" opacity=".85" />
-      <circle cx="150" cy="118" r="86" fill="#80BB69" />
-      <circle cx="84" cy="160" r="52" fill="#80BB69" />
-      <circle cx="218" cy="156" r="54" fill="#80BB69" />
-      <circle cx="110" cy="82" r="40" fill="#97C982" />
-      <circle cx="196" cy="90" r="36" fill="#6FAE59" />
+      <ellipse cx="150" cy="262" rx="7" ry="10" fill="#FFD43B" opacity=".85" />
+      <circle cx="150" cy="118" r="86" fill="#65B849" />
+      <circle cx="84" cy="160" r="52" fill="#65B849" />
+      <circle cx="218" cy="156" r="54" fill="#65B849" />
+      <circle cx="110" cy="82" r="40" fill="#7FC463" />
+      <circle cx="196" cy="90" r="36" fill="#52AA36" />
       <circle cx="120" cy="70" r="18" fill="#fff" opacity=".18" />
       {[
-        [96, 120, "#EFA47F"],
-        [176, 66, "#F6CC55"],
-        [214, 150, "#EFA47F"],
-        [130, 170, "#F6CC55"],
-        [70, 170, "#F6CC55"],
-        [168, 130, "#E8735A"],
+        [96, 120, "#FF9854"],
+        [176, 66, "#FFD43B"],
+        [214, 150, "#FF9854"],
+        [130, 170, "#FFD43B"],
+        [70, 170, "#FFD43B"],
+        [168, 130, "#F2654A"],
       ].map(([x, y, c], i) => (
         <circle key={i} cx={x as number} cy={y as number} r="7" fill={c as string} />
       ))}
@@ -51,15 +51,15 @@ export function About() {
   const { t } = useLang();
 
   return (
-    <section id="about" aria-labelledby="about-title" className="section section-screen bg-[#F2F8E8] py-14 lg:py-[4vh]">
+    <section id="about" aria-labelledby="about-title" className="section section-screen bg-[#E6F6D6] py-14 lg:py-[4vh]">
       <Sky
         clouds={[
           { top: "6%", left: "70%", w: "70px", color: "#ffffff" },
-          { top: "14%", left: "40%", w: "52px", color: "#FDE7C8", slow: true, hideMobile: true },
-          { top: "80%", left: "46%", w: "60px", color: "#CFE9F5", hideMobile: true },
+          { top: "14%", left: "40%", w: "52px", color: "#FFDFAE", slow: true, hideMobile: true },
+          { top: "80%", left: "46%", w: "60px", color: "#B0E2FB", hideMobile: true },
         ]}
       />
-      <div aria-hidden className="blob-b morph absolute top-[20%] -right-24 -z-10 h-72 w-72 bg-sun/20" />
+      <div aria-hidden className="blob-b morph absolute top-[20%] -right-24 -z-10 h-72 w-72 bg-sun/30" />
 
       <div className="mx-auto grid w-full max-w-7xl items-center gap-8 px-4 lg:grid-cols-[1.05fr_1fr] lg:gap-12 lg:px-8">
         {/* Текст — справа на десктопе, сверху на мобильном */}
@@ -67,13 +67,13 @@ export function About() {
           <SectionTitle id="about-title" title={t.about.title} lead={t.about.lead} align="responsive" />
           <Reveal variant="right" className="relative mx-auto mt-6 max-w-xl lg:mx-0 lg:mt-[3vh]">
             <div className="blob-f relative bg-white/85 px-7 py-7 shadow-[0_18px_40px_-26px_rgba(47,90,42,.55)] lg:px-10 lg:py-[4vh]">
-              <Leaf className="sway absolute -top-4 left-10 h-8 w-7" color="#80BB69" />
-              <Leaf className="sway-alt absolute -top-3 left-16 h-6 w-5 rotate-12" color="#F6CC55" />
+              <Leaf className="sway absolute -top-4 left-10 h-8 w-7" color="#65B849" />
+              <Leaf className="sway-alt absolute -top-3 left-16 h-6 w-5 rotate-12" color="#FFD43B" />
               <p className="text-[15px] leading-relaxed font-semibold text-cocoa/90 lg:text-[clamp(0.95rem,2.1vh,1.12rem)]">{t.about.text}</p>
             </div>
             <Hedgehog className="hop-late absolute -bottom-6 -left-2 w-16 lg:-left-8 lg:w-20" />
             <Mushroom className="absolute -right-1 -bottom-4 w-9 lg:w-11" />
-            <Flower className="sway absolute right-10 -bottom-5 w-6" color="#F6CC55" center="#EFA47F" />
+            <Flower className="sway absolute right-10 -bottom-5 w-6" color="#FFD43B" center="#FF9854" />
           </Reveal>
         </div>
 
@@ -105,7 +105,7 @@ export function About() {
           ))}
         </ul>
       </div>
-      <Wave color="#FFF9ED" />
+      <Wave color="#FFF8E7" />
     </section>
   );
 }

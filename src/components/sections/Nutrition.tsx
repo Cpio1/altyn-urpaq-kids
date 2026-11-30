@@ -9,7 +9,7 @@ import { DinnerPlate, Fruits, MilkCookie, Mushroom, Porridge, Soup, PineTree, Ro
 const icons = [Porridge, Fruits, Soup, MilkCookie, DinnerPlate];
 const bgs = ["bg-sky", "bg-moss", "bg-sun/80", "bg-rose", "bg-lilac"];
 const shapes = ["blob-a", "blob-c", "blob-e", "blob-b", "blob-f"];
-const ring = ["ring-[#8CC8E6]", "ring-leaf", "ring-sun-dark", "ring-peach", "ring-[#C8A7E8]"];
+const ring = ["ring-[#65C7F7]", "ring-leaf", "ring-sun-dark", "ring-peach", "ring-[#B18AE8]"];
 
 // Горизонтальная тропинка: точки (x, y) в системе 1000×300
 const H_POINTS = [
@@ -34,7 +34,7 @@ const V_PATH = "M150 0C150 50 90 50 90 100C90 200 210 200 210 300C210 400 90 400
 function Trail({ d, vertical = false }: { d: string; vertical?: boolean }) {
   return (
     <svg aria-hidden viewBox={vertical ? "0 0 300 1000" : "0 0 1000 300"} preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
-      <path d={d} stroke="#B9DDA1" strokeWidth={vertical ? 58 : 64} fill="none" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+      <path d={d} stroke="#A3DA86" strokeWidth={vertical ? 58 : 64} fill="none" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
       <path d={d} stroke="#F5E2BA" strokeWidth={vertical ? 44 : 48} fill="none" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
       <path d={d} className="path-dash" stroke="#fff" strokeWidth="6" fill="none" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
     </svg>
@@ -62,17 +62,17 @@ export function Nutrition() {
   const meals = t.nutrition.meals;
 
   return (
-    <section id="nutrition" aria-labelledby="nutrition-title" className="section section-screen bg-[#FDF1D6] py-14 lg:py-[4vh]">
+    <section id="nutrition" aria-labelledby="nutrition-title" className="section section-screen bg-[#FFF0C6] py-14 lg:py-[4vh]">
       <Sky
         clouds={[
           { top: "6%", left: "8%", w: "70px", color: "#ffffff" },
-          { top: "12%", left: "76%", w: "58px", color: "#F8C9C4", slow: true },
-          { top: "86%", left: "60%", w: "50px", color: "#CFE9F5", hideMobile: true },
+          { top: "12%", left: "76%", w: "58px", color: "#FFB7AE", slow: true },
+          { top: "86%", left: "60%", w: "50px", color: "#B0E2FB", hideMobile: true },
         ]}
       />
-      <div aria-hidden className="blob-c morph absolute -bottom-28 -left-16 -z-10 h-72 w-72 bg-moss/40" />
+      <div aria-hidden className="blob-c morph absolute -bottom-28 -left-16 -z-10 h-72 w-72 bg-moss/50" />
       <div className="mx-auto w-full max-w-7xl px-4 lg:px-8">
-        <SectionTitle id="nutrition-title" title={t.nutrition.title} lead={t.nutrition.lead} accent="#F6CC55" />
+        <SectionTitle id="nutrition-title" title={t.nutrition.title} lead={t.nutrition.lead} accent="#FFD43B" />
 
         {/* Десктоп: горизонтальная лесная тропинка */}
         <div className="relative mx-auto mt-[2vh] hidden h-[min(52vh,440px)] w-full max-w-6xl lg:block">
@@ -81,13 +81,13 @@ export function Nutrition() {
           <PineTree className="sway absolute top-[56%] left-[1%] w-[3.4%]" />
           <RoundTree className="sway-alt absolute top-[-4%] left-[18%] w-[5%]" />
           <Mushroom className="absolute top-[22%] left-[37%] w-[3%]" />
-          <Flower className="sway absolute top-[74%] left-[46%] w-[2.4%]" color="#EFA47F" />
+          <Flower className="sway absolute top-[74%] left-[46%] w-[2.4%]" color="#FF9854" />
           <Bunny className="hop absolute top-[2%] left-[58%] w-[3.4%]" />
-          <PineTree className="sway absolute top-[-2%] left-[78%] w-[3.4%]" color="#80BB69" />
+          <PineTree className="sway absolute top-[-2%] left-[78%] w-[3.4%]" color="#65B849" />
           <Hedgehog className="hop-late absolute top-[78%] left-[82%] w-[5%]" />
           <Grass className="absolute top-[84%] left-[16%] w-[4%]" />
-          <Leaf className="sway absolute top-[64%] left-[60%] w-[1.8%]" color="#F6CC55" />
-          <Mushroom className="absolute top-[82%] right-[1%] w-[2.6%]" color="#F6CC55" />
+          <Leaf className="sway absolute top-[64%] left-[60%] w-[1.8%]" color="#FFD43B" />
+          <Mushroom className="absolute top-[82%] right-[1%] w-[2.6%]" color="#FFD43B" />
 
           {H_POINTS.map(([x, y], i) => (
             <Reveal
@@ -117,7 +117,7 @@ export function Nutrition() {
           <RoundTree className="sway absolute top-[14%] right-[2%] w-12" />
           <Mushroom className="absolute top-[52%] right-[6%] w-8" />
           <PineTree className="sway-alt absolute top-[34%] left-[2%] w-8" />
-          <Flower className="sway absolute top-[74%] left-[6%] w-6" color="#EFA47F" />
+          <Flower className="sway absolute top-[74%] left-[6%] w-6" color="#FF9854" />
           {V_POINTS.map(([x, y], i) => {
             const left = x < 150;
             return (
@@ -139,7 +139,7 @@ export function Nutrition() {
           })}
         </div>
       </div>
-      <Wave color="#FFF4EC" />
+      <Wave color="#FFEADB" />
     </section>
   );
 }

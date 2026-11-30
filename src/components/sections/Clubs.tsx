@@ -9,38 +9,38 @@ import { AbacusIcon, ArtIcon, DanceIcon, TaekwondoIcon, Leaf, Flower, Butterfly,
 type ClubKey = "dance" | "taekwondo" | "art" | "math";
 
 const clubs: { key: ClubKey; Icon: typeof DanceIcon; shape: string; bg: string; accent: string; offset: string; rot: string }[] = [
-  { key: "dance", Icon: DanceIcon, shape: "blob-a", bg: "from-[#FBD9CC] to-peach", accent: "#D97F57", offset: "lg:translate-y-[6vh]", rot: "-rotate-2" },
-  { key: "taekwondo", Icon: TaekwondoIcon, shape: "blob-d", bg: "from-[#E3F2D8] to-moss", accent: "#5A9A47", offset: "lg:-translate-y-[2vh]", rot: "rotate-2" },
-  { key: "art", Icon: ArtIcon, shape: "blob-c", bg: "from-[#FFF0C4] to-sun", accent: "#C98A1A", offset: "lg:translate-y-[5vh]", rot: "-rotate-1" },
-  { key: "math", Icon: AbacusIcon, shape: "blob-e", bg: "from-[#EFE5FA] to-lilac", accent: "#8B6BB8", offset: "lg:-translate-y-[3vh]", rot: "rotate-1" },
+  { key: "dance", Icon: DanceIcon, shape: "blob-a", bg: "from-[#FFCBB8] to-peach", accent: "#EE7A35", offset: "lg:translate-y-[6vh]", rot: "-rotate-2" },
+  { key: "taekwondo", Icon: TaekwondoIcon, shape: "blob-d", bg: "from-[#D3EFBF] to-moss", accent: "#479A2E", offset: "lg:-translate-y-[2vh]", rot: "rotate-2" },
+  { key: "art", Icon: ArtIcon, shape: "blob-c", bg: "from-[#FFEEAA] to-sun", accent: "#C98A1A", offset: "lg:translate-y-[5vh]", rot: "-rotate-1" },
+  { key: "math", Icon: AbacusIcon, shape: "blob-e", bg: "from-[#E7DAFB] to-lilac", accent: "#8457CF", offset: "lg:-translate-y-[3vh]", rot: "rotate-1" },
 ];
 
 export function Clubs() {
   const { t } = useLang();
 
   return (
-    <section id="clubs" aria-labelledby="clubs-title" className="section section-screen bg-[#FFF4EC] py-14 lg:py-[4vh]">
+    <section id="clubs" aria-labelledby="clubs-title" className="section section-screen bg-[#FFEADB] py-14 lg:py-[4vh]">
       <Sky
         clouds={[
-          { top: "8%", left: "4%", w: "60px", color: "#CFE9F5" },
+          { top: "8%", left: "4%", w: "60px", color: "#B0E2FB" },
           { top: "4%", left: "64%", w: "72px", color: "#ffffff", slow: true },
-          { top: "84%", left: "28%", w: "50px", color: "#E4D6F5", hideMobile: true },
+          { top: "84%", left: "28%", w: "50px", color: "#D9C6F6", hideMobile: true },
         ]}
       />
-      <div aria-hidden className="blob-e morph absolute top-[30%] -left-24 -z-10 h-64 w-64 bg-sun/25" />
-      <div aria-hidden className="blob-a morph absolute -right-16 bottom-0 -z-10 h-64 w-64 bg-peach/20" />
+      <div aria-hidden className="blob-e morph absolute top-[30%] -left-24 -z-10 h-64 w-64 bg-sun/35" />
+      <div aria-hidden className="blob-a morph absolute -right-16 bottom-0 -z-10 h-64 w-64 bg-peach/30" />
 
       <div className="mx-auto w-full max-w-7xl px-4 lg:px-8">
-        <SectionTitle id="clubs-title" title={t.clubs.title} lead={t.clubs.lead} accent="#C8A7E8" />
+        <SectionTitle id="clubs-title" title={t.clubs.title} lead={t.clubs.lead} accent="#B18AE8" />
 
         <div className="relative mt-8 lg:mt-[4vh]">
           {/* лиана с листочками, соединяющая кружки (только десктоп) */}
           <svg aria-hidden viewBox="0 0 1200 120" preserveAspectRatio="none" className="absolute inset-x-0 top-1/2 hidden h-28 -translate-y-1/2 lg:block">
-            <path d="M0 60c100-50 200 50 300 0s200-50 300 0 200 50 300 0 200-50 300 0" stroke="#B9DDA1" strokeWidth="6" fill="none" strokeLinecap="round" />
+            <path d="M0 60c100-50 200 50 300 0s200-50 300 0 200 50 300 0 200-50 300 0" stroke="#A3DA86" strokeWidth="6" fill="none" strokeLinecap="round" />
           </svg>
           <Leaf className="sway absolute top-[38%] left-[24%] hidden w-5 lg:block" />
-          <Leaf className="sway-alt absolute top-[58%] left-[49%] hidden w-5 lg:block" color="#F6CC55" />
-          <Leaf className="sway absolute top-[36%] left-[74%] hidden w-5 lg:block" color="#EFA47F" />
+          <Leaf className="sway-alt absolute top-[58%] left-[49%] hidden w-5 lg:block" color="#FFD43B" />
+          <Leaf className="sway absolute top-[36%] left-[74%] hidden w-5 lg:block" color="#FF9854" />
 
           <ul className="relative grid grid-cols-2 gap-x-3 gap-y-4 sm:gap-x-5 lg:grid-cols-4 lg:gap-[2.4vw]">
             {clubs.map((c, i) => {
@@ -65,11 +65,11 @@ export function Clubs() {
 
           <Owl className="bob absolute -top-14 right-[2%] hidden w-12 lg:block" />
           <Butterfly className="arc-fly absolute -top-10 left-[6%] w-9 lg:w-11" />
-          <Flower className="sway absolute -bottom-12 left-[46%] hidden w-7 lg:block" color="#C8A7E8" />
+          <Flower className="sway absolute -bottom-12 left-[46%] hidden w-7 lg:block" color="#B18AE8" />
           <Sprout className="sway absolute right-[30%] -bottom-12 hidden w-8 lg:block" />
         </div>
       </div>
-      <Wave color="#EEF7F7" />
+      <Wave color="#DEF3FD" />
     </section>
   );
 }

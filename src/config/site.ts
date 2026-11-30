@@ -18,6 +18,11 @@ export const site = {
     display: "+7 700 101 22 10",
     href: "tel:+77001012210",
   },
+  /** Дополнительный телефон */
+  phone2: {
+    display: "+7 777 187 42 48",
+    href: "tel:+77771874248",
+  },
   whatsapp: "https://wa.me/77001012210",
   instagram: {
     handle: "altyn_urpag_almaty",

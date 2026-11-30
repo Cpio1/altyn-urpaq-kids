@@ -109,22 +109,22 @@ export function Gallery() {
   const touchX = useRef<number | null>(null);
 
   return (
-    <section id="gallery" aria-labelledby="gallery-title" className="section section-screen bg-[#EEF7F7] py-14 lg:py-[4vh]">
+    <section id="gallery" aria-labelledby="gallery-title" className="section section-screen bg-[#DEF3FD] py-14 lg:py-[4vh]">
       <Sky
         clouds={[
           { top: "5%", left: "12%", w: "66px", color: "#ffffff" },
-          { top: "9%", left: "80%", w: "56px", color: "#FDE7C8", slow: true },
-          { top: "88%", left: "70%", w: "48px", color: "#B9DDA1", hideMobile: true },
+          { top: "9%", left: "80%", w: "56px", color: "#FFDFAE", slow: true },
+          { top: "88%", left: "70%", w: "48px", color: "#A3DA86", hideMobile: true },
         ]}
       />
       <div aria-hidden className="dots pointer-events-none absolute inset-0 -z-10 opacity-50" />
       <div className="mx-auto w-full max-w-6xl px-4 lg:px-8">
-        <SectionTitle id="gallery-title" title={t.gallery.title} lead={t.gallery.lead} accent="#8CC8E6" />
+        <SectionTitle id="gallery-title" title={t.gallery.title} lead={t.gallery.lead} accent="#65C7F7" />
 
         <Reveal className="relative mt-6 lg:mt-[3vh]">
           <Bird className="arc-fly absolute -top-8 right-[8%] w-9 lg:w-10" />
           <Leaf className="sway absolute -bottom-3 -left-1 z-10 w-5 lg:w-6" />
-          <Flower className="sway-alt absolute -right-1 -bottom-4 z-10 w-6" color="#F6CC55" center="#EFA47F" />
+          <Flower className="sway-alt absolute -right-1 -bottom-4 z-10 w-6" color="#FFD43B" center="#FF9854" />
           <Mushroom className="absolute -bottom-3 left-[40%] z-10 hidden w-8 lg:block" />
 
           <ul
@@ -172,7 +172,7 @@ export function Gallery() {
                   />
                 ))}
               </div>
-              <button type="button" onClick={() => setPage((p) => (p + 1) % pages)} aria-label={t.ui.more} className="btn-bouncy blob-d flex h-10 w-10 items-center justify-center bg-leaf text-white shadow-sm">
+              <button type="button" onClick={() => setPage((p) => (p + 1) % pages)} aria-label={t.ui.more} className="btn-bouncy blob-d flex h-10 w-10 items-center justify-center bg-leaf-dark text-white shadow-sm">
                 <ChevronIcon className="h-5 w-5" />
               </button>
             </div>
@@ -229,7 +229,7 @@ export function Gallery() {
         </div>,
           document.body,
         )}
-      <Wave color="#F4EFFA" />
+      <Wave color="#EEE4FC" />
     </section>
   );
 }

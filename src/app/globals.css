@@ -6,20 +6,21 @@
  * ============================================================ */
 
 @theme {
-  --color-leaf: #80bb69;
-  --color-leaf-dark: #5a9a47;
+  --color-leaf: #65b849;
+  --color-leaf-dark: #34801e;
+  --color-leaf-deep: #2b6e17;
   --color-forest: #2f5a2a;
-  --color-moss: #b9dda1;
-  --color-sun: #f6cc55;
-  --color-sun-dark: #e0a92a;
-  --color-peach: #efa47f;
-  --color-peach-dark: #d97f57;
-  --color-cream: #fff9ed;
+  --color-moss: #a3da86;
+  --color-sun: #ffd43b;
+  --color-sun-dark: #f2b200;
+  --color-peach: #ff9854;
+  --color-peach-dark: #ee7a35;
+  --color-cream: #fff8e7;
   --color-bark: #8d5f3c;
   --color-cocoa: #5b3e2a;
-  --color-sky: #cfe9f5;
-  --color-lilac: #e4d6f5;
-  --color-rose: #f8c9c4;
+  --color-sky: #b0e2fb;
+  --color-lilac: #d9c6f6;
+  --color-rose: #ffb7ae;
 
   --font-sans: var(--font-nunito), "Nunito", system-ui, sans-serif;
   --font-display: var(--font-nunito), "Nunito", system-ui, sans-serif;
@@ -31,7 +32,7 @@
 :root {
   color-scheme: light only;
   --header-h: 60px;
-  background: #fff9ed;
+  background: #fff8e7;
   color: #2f3a28;
 }
 @media (min-width: 1024px) {
@@ -48,7 +49,7 @@ html {
 }
 body {
   margin: 0;
-  background: #fff9ed;
+  background: #fff8e7;
   color: #2f3a28;
   font-family: var(--font-sans);
   overflow-x: clip;
@@ -63,11 +64,11 @@ video {
   max-width: 100%;
 }
 ::selection {
-  background: #f6cc55;
+  background: #ffd43b;
   color: #2f5a2a;
 }
 :focus-visible {
-  outline: 3px solid #efa47f;
+  outline: 3px solid #ff9854;
   outline-offset: 3px;
   border-radius: 12px;
 }
@@ -142,7 +143,7 @@ video {
 
 /* Точечный узор */
 .dots {
-  background-image: radial-gradient(rgba(128, 187, 105, 0.22) 1.6px, transparent 1.7px);
+  background-image: radial-gradient(rgba(101, 184, 73, 0.28) 1.6px, transparent 1.7px);
   background-size: 22px 22px;
 }
 
@@ -229,7 +230,7 @@ video {
   position: absolute;
   inset: -6px;
   border-radius: inherit;
-  border: 3px solid rgba(128, 187, 105, 0.55);
+  border: 3px solid rgba(101, 184, 73, 0.6);
   animation: pulse-ring 2.4s var(--ease-soft) infinite;
   pointer-events: none;
 }

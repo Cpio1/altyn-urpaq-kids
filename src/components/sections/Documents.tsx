@@ -8,9 +8,9 @@ import { Sky, Wave } from "../Sky";
 import { FileIcon, FolderIcon, Owl, Leaf, Mushroom, Sprout, Grass } from "../decor/Forest";
 import { ExternalIcon } from "../decor/Icons";
 
-const folderColors = ["#F6CC55", "#80BB69", "#EFA47F", "#8CC8E6", "#C8A7E8"];
+const folderColors = ["#FFD43B", "#65B849", "#FF9854", "#65C7F7", "#B18AE8"];
 const providerDot: Record<DocProvider, string> = {
-  google: "#4F9D5B",
+  google: "#3E9A48",
   mailru: "#2D7FF9",
   yandex: "#F5B400",
   other: "#8D5F3C",
@@ -21,16 +21,16 @@ function StumpScene({ className }: { className?: string }) {
   return (
     <div className={`relative ${className}`}>
       <svg aria-hidden viewBox="0 0 220 120" className="absolute inset-x-0 bottom-0 w-full">
-        <ellipse cx="110" cy="112" rx="100" ry="8" fill="#80BB69" opacity=".35" />
+        <ellipse cx="110" cy="112" rx="100" ry="8" fill="#65B849" opacity=".35" />
         <path d="M40 50h140v52c0 6-30 12-70 12S40 108 40 102z" fill="#A9774E" />
         <ellipse cx="110" cy="50" rx="70" ry="16" fill="#D9A77A" />
         <ellipse cx="110" cy="50" rx="48" ry="10" fill="none" stroke="#B9875A" strokeWidth="3" />
         <ellipse cx="110" cy="50" rx="26" ry="5" fill="none" stroke="#B9875A" strokeWidth="3" />
         <path d="M60 70v30M90 74v34M140 72v34M168 68v28" stroke="#8D5F3C" strokeWidth="3" strokeLinecap="round" />
       </svg>
-      <FolderIcon className="bob absolute bottom-[52%] left-[22%] w-[30%] -rotate-6" color="#80BB69" />
-      <FolderIcon className="bob-late absolute bottom-[56%] left-[44%] w-[32%] rotate-3" color="#F6CC55" />
-      <FileIcon className="bob absolute bottom-[78%] left-[36%] w-[16%] -rotate-12" color="#EFA47F" />
+      <FolderIcon className="bob absolute bottom-[52%] left-[22%] w-[30%] -rotate-6" color="#65B849" />
+      <FolderIcon className="bob-late absolute bottom-[56%] left-[44%] w-[32%] rotate-3" color="#FFD43B" />
+      <FileIcon className="bob absolute bottom-[78%] left-[36%] w-[16%] -rotate-12" color="#FF9854" />
       <Owl className="bob-late absolute right-[2%] bottom-[34%] w-[20%]" />
       <Mushroom className="absolute bottom-0 left-[2%] w-[14%]" />
       <Sprout className="sway absolute right-[18%] bottom-0 w-[12%]" />
@@ -43,11 +43,11 @@ export function Documents() {
   const hasDocs = documents.length > 0;
 
   return (
-    <section id="documents" aria-labelledby="documents-title" className="section bg-[#F4EFFA] py-14 lg:py-[6vh]">
+    <section id="documents" aria-labelledby="documents-title" className="section bg-[#EEE4FC] py-14 lg:py-[6vh]">
       <Sky
         clouds={[
           { top: "10%", left: "6%", w: "58px", color: "#ffffff" },
-          { top: "16%", left: "86%", w: "64px", color: "#FDE7C8", slow: true },
+          { top: "16%", left: "86%", w: "64px", color: "#FFDFAE", slow: true },
         ]}
       />
       <div aria-hidden className="blob-d morph absolute -top-16 right-[30%] -z-10 h-56 w-56 bg-lilac/70" />
@@ -57,7 +57,7 @@ export function Documents() {
         </Reveal>
 
         <div>
-          <SectionTitle id="documents-title" title={t.documents.title} lead={t.documents.lead} align="responsive" accent="#C8A7E8" />
+          <SectionTitle id="documents-title" title={t.documents.title} lead={t.documents.lead} align="responsive" accent="#B18AE8" />
 
           {hasDocs ? (
             <ul className="mt-6 flex flex-wrap justify-center gap-3 lg:justify-start">
@@ -85,7 +85,7 @@ export function Documents() {
           ) : (
             <Reveal variant="up" className="relative mx-auto mt-6 max-w-xl lg:mx-0">
               <div className="blob-f relative bg-white/85 px-7 py-6 text-center shadow-[0_18px_36px_-26px_rgba(91,62,42,.7)] lg:px-9 lg:text-left">
-                <Leaf className="sway absolute -top-3 right-12 w-6" color="#C8A7E8" />
+                <Leaf className="sway absolute -top-3 right-12 w-6" color="#B18AE8" />
                 <p className="text-lg font-black text-forest">{t.documents.emptyTitle}</p>
                 <p className="mt-1.5 text-sm leading-relaxed font-semibold text-cocoa/75">{t.documents.emptyText}</p>
                 <div className="mt-4 flex flex-wrap justify-center gap-2 lg:justify-start" aria-hidden>
@@ -102,7 +102,7 @@ export function Documents() {
           )}
         </div>
       </div>
-      <Wave color="#F2F8E8" />
+      <Wave color="#E6F6D6" />
     </section>
   );
 }

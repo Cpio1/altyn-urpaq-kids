@@ -8,7 +8,7 @@ import { ClockIcon, PhoneIcon, WhatsAppIcon } from "../decor/Icons";
 import { HeroMedia } from "./HeroMedia";
 import { Reveal } from "../Reveal";
 
-const letterColors = ["#2F5A2A", "#5A9A47", "#D97F57", "#C98A1A", "#5A9A47"];
+const letterColors = ["#2F5A2A", "#479A2E", "#EE7A35", "#C98A1A", "#479A2E"];
 
 function Title() {
   const words = site.name.split(" ");
@@ -40,19 +40,19 @@ export function Hero() {
   const { t } = useLang();
 
   return (
-    <section id="top" className="section bg-gradient-to-b from-[#EAF6F7] via-cream to-[#F2F8E8] pt-[var(--header-h)] lg:min-h-[100svh]">
+    <section id="top" className="section bg-gradient-to-b from-[#D8F1FD] via-cream to-[#E6F6D6] pt-[var(--header-h)] lg:min-h-[100svh]">
       <Sky
         clouds={[
           { top: "12%", left: "4%", w: "86px", color: "#ffffff" },
-          { top: "8%", left: "46%", w: "64px", color: "#FDE7C8", slow: true, hideMobile: true },
-          { top: "58%", left: "38%", w: "54px", color: "#E4D6F5", hideMobile: true },
-          { top: "20%", left: "72%", w: "70px", color: "#F8C9C4", slow: true, hideMobile: true },
-          { top: "78%", left: "8%", w: "60px", color: "#CFE9F5", slow: true, hideMobile: true },
+          { top: "8%", left: "46%", w: "64px", color: "#FFDFAE", slow: true, hideMobile: true },
+          { top: "58%", left: "38%", w: "54px", color: "#D9C6F6", hideMobile: true },
+          { top: "20%", left: "72%", w: "70px", color: "#FFB7AE", slow: true, hideMobile: true },
+          { top: "78%", left: "8%", w: "60px", color: "#B0E2FB", slow: true, hideMobile: true },
         ]}
       />
       <div aria-hidden className="dots pointer-events-none absolute inset-0 -z-10 opacity-60" />
-      <div aria-hidden className="blob-d morph absolute -top-24 -left-24 -z-10 h-72 w-72 bg-moss/40 lg:h-[26rem] lg:w-[26rem]" />
-      <div aria-hidden className="blob-e morph absolute -right-20 bottom-10 -z-10 h-56 w-56 bg-peach/25 lg:h-80 lg:w-80" />
+      <div aria-hidden className="blob-d morph absolute -top-24 -left-24 -z-10 h-72 w-72 bg-moss/50 lg:h-[26rem] lg:w-[26rem]" />
+      <div aria-hidden className="blob-e morph absolute -right-20 bottom-10 -z-10 h-56 w-56 bg-peach/30 lg:h-80 lg:w-80" />
 
       <div className="mx-auto flex w-full max-w-7xl flex-1 items-center px-4 pt-5 pb-14 lg:h-[calc(100svh-var(--header-h))] lg:px-8 lg:py-[3vh]">
         <div className="hero-grid w-full">
@@ -79,10 +79,10 @@ export function Hero() {
               <Bunny className="hop absolute -bottom-[3%] left-[14%] w-[13%] max-w-[64px]" />
               <Mushroom className="absolute right-[10%] -bottom-[4%] w-[10%] max-w-[46px]" />
               <Flower className="sway absolute bottom-[-6%] left-[32%] w-[7%] max-w-[34px]" />
-              <Tulip className="sway-alt absolute right-[22%] bottom-[-6%] w-[6%] max-w-[28px]" color="#EFA47F" />
+              <Tulip className="sway-alt absolute right-[22%] bottom-[-6%] w-[6%] max-w-[28px]" color="#FF9854" />
               <Butterfly className="arc-fly absolute top-[6%] -left-[4%] w-[11%] max-w-[50px]" />
-              <Leaf className="sway absolute top-[30%] -right-[5%] w-[6%] max-w-[26px]" color="#B9DDA1" />
-              <Leaf className="sway-alt absolute top-[2%] left-[28%] w-[5%] max-w-[22px] rotate-45" color="#F6CC55" />
+              <Leaf className="sway absolute top-[30%] -right-[5%] w-[6%] max-w-[26px]" color="#A3DA86" />
+              <Leaf className="sway-alt absolute top-[2%] left-[28%] w-[5%] max-w-[22px] rotate-45" color="#FFD43B" />
               <Ladybug className="bob absolute top-[48%] -left-[5%] w-[6%] max-w-[26px]" />
             </Reveal>
           </div>
@@ -115,7 +115,7 @@ export function Hero() {
                 href={site.whatsapp}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-bouncy pulse-ring blob-d relative inline-flex h-13 items-center gap-2.5 bg-leaf px-6 text-base font-black text-white shadow-[0_10px_24px_-10px_rgba(90,154,71,.9)] hover:bg-leaf-dark lg:h-14 lg:px-7 lg:text-lg"
+                className="btn-bouncy pulse-ring blob-d relative inline-flex h-13 items-center gap-2.5 bg-leaf-dark px-6 text-base font-black text-white shadow-[0_10px_24px_-10px_rgba(52,128,30,.9)] hover:bg-leaf-deep lg:h-14 lg:px-7 lg:text-lg"
               >
                 <WhatsAppIcon className="h-6 w-6" />
                 {t.hero.whatsapp}
@@ -136,7 +136,7 @@ export function Hero() {
       <Bird className="arc-fly absolute top-[16%] left-[40%] hidden w-10 lg:block" />
       <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between px-2">
         {Array.from({ length: 10 }).map((_, i) => (
-          <Grass key={i} className={`h-5 w-10 lg:h-7 lg:w-14 ${i % 2 ? "sway" : "sway-alt"} ${i > 5 ? "hidden sm:block" : ""}`} color={i % 3 ? "#80BB69" : "#B9DDA1"} />
+          <Grass key={i} className={`h-5 w-10 lg:h-7 lg:w-14 ${i % 2 ? "sway" : "sway-alt"} ${i > 5 ? "hidden sm:block" : ""}`} color={i % 3 ? "#65B849" : "#A3DA86"} />
         ))}
       </div>
     </section>

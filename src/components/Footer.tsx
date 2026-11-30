@@ -27,12 +27,16 @@ export function Footer() {
             </a>
           ))}
         </nav>
+        <div className="flex flex-col items-center gap-1 text-sm font-extrabold lg:items-end">
+          {[site.phone, site.phone2].map((p) => (
+            <a key={p.href} href={p.href} className="inline-flex items-center gap-1.5 whitespace-nowrap hover:text-sun">
+              <PhoneIcon className="h-4 w-4 text-peach" /> {p.display}
+            </a>
+          ))}
+        </div>
         <div className="flex items-center gap-2">
-          <a href={site.whatsapp} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className="btn-bouncy blob-a flex h-10 w-10 items-center justify-center bg-leaf">
+          <a href={site.whatsapp} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className="btn-bouncy blob-a flex h-10 w-10 items-center justify-center bg-leaf text-forest">
             <WhatsAppIcon className="h-5 w-5" />
-          </a>
-          <a href={site.phone.href} aria-label={t.contacts.call} className="btn-bouncy blob-c flex h-10 w-10 items-center justify-center bg-peach">
-            <PhoneIcon className="h-5 w-5" />
           </a>
           <a href={site.instagram.url} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="btn-bouncy blob-e flex h-10 w-10 items-center justify-center bg-[#DD2A7B]">
             <InstagramIcon className="h-5 w-5" />

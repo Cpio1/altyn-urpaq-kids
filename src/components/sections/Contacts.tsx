@@ -11,14 +11,14 @@ import { ClockIcon, InstagramIcon, PhoneIcon, PinIcon, RouteIcon, WhatsAppIcon }
 /** Иллюстрированная заглушка карты (без выдуманных координат). */
 function MapPlaceholder({ label }: { label: string }) {
   return (
-    <div className="absolute inset-0 bg-[#E8F4DE]">
+    <div className="absolute inset-0 bg-[#D9F1C6]">
       <svg aria-hidden viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full">
-        <path d="M-10 210C60 180 120 240 200 200s150-80 220-50" stroke="#FFF9ED" strokeWidth="26" fill="none" />
-        <path d="M120-10c20 80-10 140 20 200s20 90 10 130" stroke="#FFF9ED" strokeWidth="18" fill="none" />
-        <path d="M-10 90c90 20 160-10 240 10s120 30 190 0" stroke="#FFF9ED" strokeWidth="12" fill="none" />
-        <circle cx="300" cy="60" r="34" fill="#B9DDA1" />
-        <circle cx="60" cy="260" r="40" fill="#B9DDA1" />
-        <path d="M320 230c20-10 50 0 60 20-30 10-50 0-60-20z" fill="#CFE9F5" />
+        <path d="M-10 210C60 180 120 240 200 200s150-80 220-50" stroke="#FFF8E7" strokeWidth="26" fill="none" />
+        <path d="M120-10c20 80-10 140 20 200s20 90 10 130" stroke="#FFF8E7" strokeWidth="18" fill="none" />
+        <path d="M-10 90c90 20 160-10 240 10s120 30 190 0" stroke="#FFF8E7" strokeWidth="12" fill="none" />
+        <circle cx="300" cy="60" r="34" fill="#A3DA86" />
+        <circle cx="60" cy="260" r="40" fill="#A3DA86" />
+        <path d="M320 230c20-10 50 0 60 20-30 10-50 0-60-20z" fill="#B0E2FB" />
       </svg>
       <RoundTree className="absolute top-[12%] left-[10%] w-[12%]" />
       <PineTree className="absolute right-[14%] bottom-[14%] w-[8%]" />
@@ -39,19 +39,19 @@ export function Contacts() {
   const { t, lang } = useLang();
 
   const rows = [
-    { icon: <PinIcon className="h-5 w-5" />, label: t.contacts.address, value: site.address[lang], bg: "bg-peach/30", shape: "blob-a" },
-    { icon: <PhoneIcon className="h-5 w-5" />, label: t.contacts.phone, value: site.phone.display, href: site.phone.href, bg: "bg-moss/70", shape: "blob-c" },
-    { icon: <ClockIcon className="h-5 w-5" />, label: t.contacts.hours, value: site.hours, bg: "bg-sun/50", shape: "blob-e" },
-    { icon: <InstagramIcon className="h-5 w-5" />, label: t.contacts.instagram, value: `@${site.instagram.handle}`, href: site.instagram.url, external: true, bg: "bg-rose/70", shape: "blob-d" },
+    { icon: <PinIcon className="h-5 w-5" />, label: t.contacts.address, value: site.address[lang], bg: "bg-peach/45", shape: "blob-a" },
+    { icon: <PhoneIcon className="h-5 w-5" />, label: t.contacts.phone, value: site.phone.display, links: [site.phone, site.phone2], bg: "bg-moss", shape: "blob-c" },
+    { icon: <ClockIcon className="h-5 w-5" />, label: t.contacts.hours, value: site.hours, bg: "bg-sun/70", shape: "blob-e" },
+    { icon: <InstagramIcon className="h-5 w-5" />, label: t.contacts.instagram, value: `@${site.instagram.handle}`, href: site.instagram.url, external: true, bg: "bg-rose", shape: "blob-d" },
   ];
 
   return (
-    <section id="contacts" aria-labelledby="contacts-title" className="section section-screen bg-[#F2F8E8] pt-14 pb-24 lg:pt-[4vh] lg:pb-[9vh]">
+    <section id="contacts" aria-labelledby="contacts-title" className="section section-screen bg-[#E6F6D6] pt-14 pb-24 lg:pt-[4vh] lg:pb-[9vh]">
       <Sky
         clouds={[
           { top: "6%", left: "4%", w: "70px", color: "#ffffff" },
-          { top: "10%", left: "58%", w: "54px", color: "#E4D6F5", slow: true, hideMobile: true },
-          { top: "4%", left: "86%", w: "62px", color: "#FDE7C8" },
+          { top: "10%", left: "58%", w: "54px", color: "#D9C6F6", slow: true, hideMobile: true },
+          { top: "4%", left: "86%", w: "62px", color: "#FFDFAE" },
         ]}
       />
       <div className="mx-auto grid w-full max-w-7xl items-center gap-8 px-4 lg:grid-cols-[1fr_1.1fr] lg:gap-12 lg:px-8">
@@ -70,7 +70,15 @@ export function Contacts() {
                   <span className={`${r.shape} flex h-10 w-10 shrink-0 items-center justify-center bg-white text-forest`}>{r.icon}</span>
                   <span className="min-w-0">
                     <span className="block text-[11px] font-extrabold tracking-wide text-cocoa/60 uppercase">{r.label}</span>
-                    <span className="block text-[15px] leading-snug font-extrabold break-words text-forest lg:text-[clamp(0.9rem,2vh,1rem)]">{r.value}</span>
+                    {r.links ? (
+                      r.links.map((p) => (
+                        <a key={p.href} href={p.href} className="block text-[15px] leading-snug font-extrabold whitespace-nowrap text-forest underline-offset-2 hover:underline lg:text-[clamp(0.9rem,2vh,1rem)]">
+                          {p.display}
+                        </a>
+                      ))
+                    ) : (
+                      <span className="block text-[15px] leading-snug font-extrabold break-words text-forest lg:text-[clamp(0.9rem,2vh,1rem)]">{r.value}</span>
+                    )}
                   </span>
                 </>
               );
@@ -95,17 +103,17 @@ export function Contacts() {
               href={site.whatsapp}
               target="_blank"
               rel="noopener noreferrer"
-              className="wiggle-on-hover btn-bouncy pulse-ring blob-d relative inline-flex h-14 items-center gap-2.5 bg-leaf pr-6 pl-5 text-base font-black text-white shadow-[0_12px_26px_-10px_rgba(90,154,71,.95)] hover:bg-leaf-dark"
+              className="wiggle-on-hover btn-bouncy pulse-ring blob-d relative inline-flex h-14 items-center gap-2.5 bg-leaf-dark pr-6 pl-5 text-base font-black text-white shadow-[0_12px_26px_-10px_rgba(52,128,30,.95)]"
             >
               <span className="wiggle-target">
                 <WhatsAppIcon className="h-7 w-7" />
               </span>
               {t.contacts.whatsapp}
               <svg aria-hidden viewBox="0 0 20 14" className="absolute -bottom-2.5 left-7 w-5">
-                <path d="M0 0h20L4 14z" fill="#80BB69" />
+                <path d="M0 0h20L4 14z" fill="#34801E" />
               </svg>
             </a>
-            <a href={site.phone.href} className="btn-bouncy blob-b inline-flex h-12 items-center gap-2 bg-peach px-5 font-extrabold text-white hover:bg-peach-dark">
+            <a href={site.phone.href} className="btn-bouncy blob-b inline-flex h-12 items-center gap-2 bg-peach px-5 font-extrabold text-cocoa hover:bg-sun">
               <PhoneIcon className="h-5 w-5" /> {t.contacts.call}
             </a>
             <a
@@ -146,7 +154,7 @@ export function Contacts() {
             </a>
           )}
           <Fox className="hop absolute -top-10 -right-1 w-16 lg:-top-12 lg:-right-4 lg:w-20" />
-          <Flower className="sway absolute -bottom-4 -left-2 w-7" color="#F6CC55" center="#EFA47F" />
+          <Flower className="sway absolute -bottom-4 -left-2 w-7" color="#FFD43B" center="#FF9854" />
           <Leaf className="sway-alt absolute top-[20%] -left-3 w-6" />
         </Reveal>
       </div>
@@ -158,9 +166,9 @@ export function Contacts() {
         <Mushroom className="w-7 lg:w-9" />
         <RoundTree className="sway-alt hidden w-12 sm:block lg:w-16" />
         <Bunny className="hop-late w-8 lg:w-10" />
-        <Grass className="hidden w-14 sm:block" color="#B9DDA1" />
+        <Grass className="hidden w-14 sm:block" color="#A3DA86" />
         <Flower className="sway w-5 lg:w-7" />
-        <RoundTree className="sway w-10 lg:w-14" color="#5A9A47" />
+        <RoundTree className="sway w-10 lg:w-14" color="#479A2E" />
       </div>
     </section>
   );

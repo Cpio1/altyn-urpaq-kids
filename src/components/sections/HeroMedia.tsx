@@ -23,19 +23,19 @@ function BlobClip() {
 /** Иллюстрация-заглушка, если фото ещё не загружено в public/. */
 function HeroFallback({ label }: { label: string }) {
   return (
-    <div className="absolute inset-0 bg-gradient-to-b from-sky via-[#E8F4DE] to-moss">
+    <div className="absolute inset-0 bg-gradient-to-b from-sky via-[#D9F1C6] to-moss">
       <Cloud className="drift absolute top-[14%] left-[12%] w-[26%]" />
-      <Cloud className="drift-slow absolute top-[30%] left-[52%] w-[16%]" color="#FFF3DC" />
+      <Cloud className="drift-slow absolute top-[30%] left-[52%] w-[16%]" color="#FFEDC4" />
       <svg aria-hidden viewBox="0 0 300 200" preserveAspectRatio="xMidYMax slice" className="absolute inset-x-0 bottom-0 h-[62%] w-full">
-        <path d="M0 120c50-20 100-22 150-8s100 12 150-6v94H0z" fill="#80BB69" />
+        <path d="M0 120c50-20 100-22 150-8s100 12 150-6v94H0z" fill="#65B849" />
         {/* домик садика */}
-        <path d="M110 70l40-30 40 30v62h-80z" fill="#FFF9ED" />
-        <path d="M100 76l50-40 50 40" stroke="#EFA47F" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-        <rect x="140" y="98" width="20" height="34" rx="10" fill="#F6CC55" />
-        <circle cx="126" cy="92" r="8" fill="#CFE9F5" />
-        <circle cx="174" cy="92" r="8" fill="#CFE9F5" />
-        <circle cx="150" cy="66" r="6" fill="#F6CC55" />
-        <path d="M0 150c60-16 120-14 160-4s100 10 140-2v56H0z" fill="#5A9A47" />
+        <path d="M110 70l40-30 40 30v62h-80z" fill="#FFF8E7" />
+        <path d="M100 76l50-40 50 40" stroke="#FF9854" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+        <rect x="140" y="98" width="20" height="34" rx="10" fill="#FFD43B" />
+        <circle cx="126" cy="92" r="8" fill="#B0E2FB" />
+        <circle cx="174" cy="92" r="8" fill="#B0E2FB" />
+        <circle cx="150" cy="66" r="6" fill="#FFD43B" />
+        <path d="M0 150c60-16 120-14 160-4s100 10 140-2v56H0z" fill="#479A2E" />
       </svg>
       <RoundTree className="sway absolute bottom-[14%] left-[8%] w-[18%]" />
       <PineTree className="sway-alt absolute right-[8%] bottom-[14%] w-[13%]" />
