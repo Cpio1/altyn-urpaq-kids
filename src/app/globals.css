@@ -124,6 +124,12 @@ video {
 .arch { border-radius: 999px 999px 28px 28px; }
 .leaf-shape { border-radius: 0 70% 0 70%; }
 .leaf-shape-r { border-radius: 70% 0 70% 0; }
+/* Мягкие органические формы для фото галереи (не срезают края кадра) */
+.ph-1 { border-radius: 46% 54% 34% 40% / 22% 20% 16% 18%; }
+.ph-2 { border-radius: 50% 50% 28px 28px / 36% 36% 28px 28px; }
+.ph-3 { border-radius: 30% 44% 48% 36% / 16% 22% 20% 24%; }
+.ph-4 { border-radius: 40% 40% 46% 34% / 18% 18% 24% 16%; }
+.ph-5 { border-radius: 52% 32% 40% 46% / 24% 16% 22% 20%; }
 .pebble { border-radius: 58% 42% 52% 48% / 60% 55% 45% 40%; }
 
 .morph {
@@ -277,6 +283,13 @@ video {
 .lightbox-img { animation: lb-img 0.45s var(--ease-bounce); }
 @keyframes lb-img {
   from { opacity: 0; transform: scale(0.92); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Галерея: фото «выпрыгивают» при смене страницы */
+.gal-in { animation: gal-in 0.55s var(--ease-bounce) both; }
+@keyframes gal-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.94); }
   to { opacity: 1; transform: none; }
 }
 

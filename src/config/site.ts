@@ -4,7 +4,7 @@
  * Здесь хранятся все данные садика, ссылки, фото, документы и карта.
  * Тексты интерфейса и переводы — в src/config/i18n.ts.
  * Пути к файлам указывайте от папки public, начиная со слеша:
- * "/main-page.png" → файл public/main-page.png
+ * "/gallery/main-page.jpeg" → файл public/gallery/main-page.jpeg
  */
 
 export type Lang = "ru" | "kz";
@@ -43,29 +43,49 @@ export const site = {
 
 /* ---------------------------------------------------------------
  * ГЛАВНЫЙ ЭКРАН
- * image — фото садика (public/main-page.png). Если файла нет,
- *         показывается иллюстрация-заглушка.
- * video — видео (например "/main-page2.mp4"). Пока null — видео
- *         не используется. После добавления файла в public укажите
- *         путь: video: "/main-page2.mp4"
+ * image      — фото садика для десктопа (public/gallery/main-page.jpeg)
+ * imageSmall — облегчённая копия того же фото для телефонов
+ * video      — видео (например "/gallery/main-page2.mp4"). Пока null —
+ *              видео не используется. После добавления файла в public
+ *              укажите путь — появится кнопка включения/выключения звука.
  * ------------------------------------------------------------- */
 export const hero = {
-  image: "/main-page.png",
-  video: null as string | null, // "/main-page2.mp4"
-  videoPoster: "/main-page.png",
+  image: "/gallery/main-page.jpeg",
+  imageSmall: "/gallery/sm/main-page.jpeg",
+  imageWidth: 960,
+  video: null as string | null, // "/gallery/main-page2.mp4"
+  videoPoster: "/gallery/main-page.jpeg",
 };
 
 /* ---------------------------------------------------------------
  * ГАЛЕРЕЯ
- * Положите фото в public/gallery/ и перечислите их здесь:
- *   { src: "/gallery/1.jpg", alt: { ru: "Прогулка", kz: "Серуен" } },
- * Пока массив пустой — показываются нарисованные заглушки
- * (это не реальные фото садика).
+ * src    — фото в полном размере (десктоп и полноэкранный просмотр)
+ * small  — облегчённая копия 600×800 для телефонов (public/gallery/sm/)
+ * width  — ширина исходного файла в пикселях
+ * focus  — необязательно: какую часть фото держать в кадре (CSS object-position)
+ * Порядок в массиве = порядок в галерее.
  * ------------------------------------------------------------- */
-export type GalleryPhoto = { src: string; alt: Localized };
+export type GalleryPhoto = { src: string; small?: string; width: number; focus?: string; alt: Localized };
+
+const photo = (name: string, width: number, alt: Localized, focus?: string): GalleryPhoto => ({
+  src: `/gallery/${name}`,
+  small: `/gallery/sm/${name}`,
+  width,
+  focus,
+  alt,
+});
 
 export const gallery: GalleryPhoto[] = [
-  // { src: "/gallery/1.jpg", alt: { ru: "Наша группа", kz: "Біздің топ" } },
+  photo("image1.jpeg", 960, { ru: "Праздник в группе", kz: "Топтағы мереке" }),
+  photo("image7.jpeg", 960, { ru: "Учимся писать", kz: "Жазуды үйренеміз" }),
+  photo("image4.jpeg", 960, { ru: "Игровой уголок", kz: "Ойын бұрышы" }),
+  photo("image9.jpeg", 1200, { ru: "Тренировка по таэквондо", kz: "Таэквондо жаттығуы" }),
+  photo("image3.jpeg", 960, { ru: "Национальный уголок «Ұлттық бұрыш»", kz: "«Ұлттық бұрыш»" }),
+  photo("image8.jpeg", 960, { ru: "Строим из конструктора", kz: "Конструктордан құрастырамыз" }),
+  photo("image5.jpeg", 960, { ru: "Светлая групповая комната", kz: "Жарық топ бөлмесі" }),
+  photo("image10.jpeg", 1200, { ru: "Растяжка на занятии спортом", kz: "Спорт сабағында созылу" }),
+  photo("image2.jpeg", 960, { ru: "Праздничный стол готов", kz: "Мерекелік дастарқан дайын" }),
+  photo("image6.jpeg", 960, { ru: "Игрушки и развивающие игры", kz: "Ойыншықтар мен дамытушы ойындар" }),
 ];
 
 /* ---------------------------------------------------------------

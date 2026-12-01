@@ -8,65 +8,50 @@ import { useLang } from "@/lib/i18n";
 import { Reveal } from "../Reveal";
 import { SectionTitle } from "../SectionTitle";
 import { Sky, Wave } from "../Sky";
-import { PlaceholderScene, Leaf, Flower, Bird, Mushroom } from "../decor/Forest";
+import { Leaf, Flower, Bird, Mushroom } from "../decor/Forest";
 import { ChevronIcon, CloseIcon } from "../decor/Icons";
 
-type Item = { src?: string; alt: string; index: number };
+type Item = { src: string; small?: string; width: number; focus?: string; alt: string; index: number };
 
-// Раскладки ячеек (формы и позиции) для десктопа и мобильного
-const DESKTOP_CELLS = [
-  { area: "1 / 1 / 3 / 3", shape: "blob-a" },
-  { area: "1 / 3 / 2 / 4", shape: "arch" },
-  { area: "1 / 4 / 2 / 5", shape: "rounded-full" },
-  { area: "1 / 5 / 2 / 6", shape: "leaf-shape" },
-  { area: "2 / 3 / 3 / 4", shape: "leaf-shape-r" },
-  { area: "2 / 4 / 3 / 5", shape: "blob-c" },
-  { area: "2 / 5 / 3 / 6", shape: "egg" },
-];
-const MOBILE_CELLS = [
-  { area: "1 / 1 / 3 / 2", shape: "blob-a" },
-  { area: "1 / 2 / 2 / 3", shape: "rounded-full" },
-  { area: "2 / 2 / 3 / 3", shape: "leaf-shape" },
-  { area: "3 / 1 / 4 / 3", shape: "blob-d" },
-];
+/*
+ * Все фото садика портретные (3:4), поэтому ячейки тоже 3:4 —
+ * фото не растягиваются и почти не обрезаются (object-cover в той же пропорции).
+ * Формы мягкие (.ph-*), чтобы скругления не задевали лица по краям.
+ * Лёгкий наклон и «шахматный» сдвиг по вертикали дают живую композицию.
+ */
+const SHAPES = ["ph-1", "ph-2", "ph-3", "ph-4", "ph-5"];
+const TILT = [-2, 1.5, -1, 2, -1.5];
+// сдвиг вниз (в % высоты ячейки) для десктопа / планшета и для телефона
+const LIFT_DESKTOP = [0, 7, 2, 8, 0];
+const LIFT_MOBILE = [0, 7, 0, 7];
 
-function useIsDesktop() {
-  const [desk, setDesk] = useState(true);
+/** Сколько колонок (и фото на странице): телефон — 2×2, планшет — 4, десктоп — 5. */
+function useColumns() {
+  const [cols, setCols] = useState(5);
   useEffect(() => {
-    const mq = window.matchMedia("(min-width: 1024px)");
-    const on = () => setDesk(mq.matches);
+    const lg = window.matchMedia("(min-width: 1024px)");
+    const sm = window.matchMedia("(min-width: 640px)");
+    const on = () => setCols(lg.matches ? 5 : sm.matches ? 4 : 2);
     on();
-    mq.addEventListener("change", on);
-    return () => mq.removeEventListener("change", on);
+    lg.addEventListener("change", on);
+    sm.addEventListener("change", on);
+    return () => {
+      lg.removeEventListener("change", on);
+      sm.removeEventListener("change", on);
+    };
   }, []);
-  return desk;
-}
-
-function Photo({ item, className = "" }: { item: Item; className?: string }) {
-  const [ok, setOk] = useState(true);
-  const ref = useRef<HTMLImageElement>(null);
-  useEffect(() => {
-    const img = ref.current;
-    if (img && img.complete && img.naturalWidth === 0) setOk(false);
-  }, []);
-  if (!item.src || !ok) return <PlaceholderScene index={item.index} className={`h-full w-full ${className}`} />;
-  return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img ref={ref} src={asset(item.src)} alt={item.alt} loading="lazy" decoding="async" onError={() => setOk(false)} className={`h-full w-full object-cover ${className}`} />
-  );
+  return cols;
 }
 
 export function Gallery() {
   const { t, lang } = useLang();
-  const isDesktop = useIsDesktop();
-  const usePlaceholders = gallery.length === 0;
+  const cols = useColumns();
 
-  const items: Item[] = usePlaceholders
-    ? t.gallery.scenes.slice(0, 7).map((s, i) => ({ alt: `${s} — ${t.gallery.placeholder}`, index: i }))
-    : gallery.map((g, i) => ({ src: g.src, alt: g.alt[lang], index: i }));
+  const items: Item[] = gallery.map((g, i) => ({ src: g.src, small: g.small, width: g.width, focus: g.focus, alt: g.alt[lang], index: i }));
 
-  const cells = isDesktop ? DESKTOP_CELLS : MOBILE_CELLS;
-  const perPage = cells.length;
+  // телефон: 4 фото (2×2), планшет и десктоп: один ряд
+  const perPage = cols === 2 ? 4 : cols;
+  const lifts = cols === 2 ? LIFT_MOBILE : LIFT_DESKTOP;
   const pages = Math.max(1, Math.ceil(items.length / perPage));
   const [page, setPage] = useState(0);
   const safePage = Math.min(page, pages - 1);
@@ -128,29 +113,41 @@ export function Gallery() {
           <Mushroom className="absolute -bottom-3 left-[40%] z-10 hidden w-8 lg:block" />
 
           <ul
-            className="grid h-[min(104vw,400px)] grid-cols-2 grid-rows-[1fr_1fr_0.9fr] gap-2.5 sm:h-[460px] lg:h-[min(52vh,440px)] lg:grid-cols-5 lg:grid-rows-2 lg:gap-3"
+            className="mx-auto grid w-full max-w-[46svh] grid-cols-2 gap-3 pb-4 sm:max-w-none sm:grid-cols-4 sm:gap-4 sm:pb-6 lg:max-w-[calc(54svh*3.6)] lg:grid-cols-5 lg:gap-5 lg:pb-7"
             aria-live="polite"
           >
-            {visible.map((item, i) => {
-              const cell = cells[i];
-              return (
-                <li key={`${start}-${i}`} style={{ gridArea: cell.area }} className="min-h-0 min-w-0">
-                  <button
-                    type="button"
-                    onClick={() => show(item.index)}
-                    aria-label={item.alt}
-                    className={`group relative block h-full w-full overflow-hidden ${cell.shape} bg-moss shadow-[0_14px_26px_-20px_rgba(47,90,42,.8)] ring-4 ring-white transition-transform duration-500 ease-[cubic-bezier(.34,1.56,.64,1)] hover:-translate-y-1 hover:scale-[1.02]`}
-                  >
-                    <Photo item={item} className="transition-transform duration-700 group-hover:scale-110" />
-                    {usePlaceholders && (
-                      <span className="absolute inset-x-0 bottom-[12%] mx-auto w-max max-w-[86%] truncate rounded-full bg-white/85 px-2.5 py-0.5 text-[11px] font-extrabold text-forest lg:text-xs">
-                        {t.gallery.scenes[item.index]}
-                      </span>
-                    )}
-                  </button>
-                </li>
-              );
-            })}
+            {visible.map((item, i) => (
+              <li
+                key={`${start}-${item.index}`}
+                className="gal-in min-w-0"
+                style={{ translate: `0 ${lifts[i % lifts.length]}%`, animationDelay: `${i * 70}ms` }}
+              >
+                <button
+                  type="button"
+                  onClick={() => show(item.index)}
+                  aria-label={item.alt}
+                  style={{ rotate: `${TILT[(item.index + i) % TILT.length]}deg` }}
+                  className={`group relative block aspect-[3/4] w-full overflow-hidden ${SHAPES[item.index % SHAPES.length]} bg-moss shadow-[0_16px_28px_-18px_rgba(47,90,42,.85)] ring-4 ring-white transition-transform duration-500 ease-[cubic-bezier(.34,1.56,.64,1)] hover:-translate-y-1.5 hover:scale-[1.03] focus-visible:-translate-y-1.5`}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={asset(item.src)}
+                    srcSet={item.small ? `${asset(item.small)} 600w, ${asset(item.src)} ${item.width}w` : undefined}
+                    sizes="(min-width: 1024px) 220px, (min-width: 640px) 25vw, 50vw"
+                    width={item.width}
+                    height={Math.round((item.width * 4) / 3)}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    style={item.focus ? { objectPosition: item.focus } : undefined}
+                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  />
+                  <span className="pointer-events-none absolute inset-x-0 bottom-[7%] mx-auto hidden w-max max-w-[86%] translate-y-2 truncate rounded-full bg-cream/95 px-3 py-1 text-xs font-extrabold text-forest opacity-0 shadow-sm transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 sm:block">
+                    {item.alt}
+                  </span>
+                </button>
+              </li>
+            ))}
           </ul>
         </Reveal>
 
@@ -177,7 +174,6 @@ export function Gallery() {
               </button>
             </div>
           )}
-          {usePlaceholders && <p className="max-w-lg text-center text-xs font-semibold text-cocoa/60 lg:text-sm">{t.gallery.placeholderNote}</p>}
         </div>
       </div>
 
@@ -199,15 +195,13 @@ export function Gallery() {
           }}
         >
           <figure key={open} className="lightbox-img relative flex max-h-full w-full max-w-5xl flex-col items-center">
-            <div className="blob-f overflow-hidden bg-moss ring-4 ring-white/90" style={{ maxHeight: "78svh" }}>
-              {items[open].src ? (
-                <Photo item={items[open]} className="max-h-[78svh] w-auto object-contain" />
-              ) : (
-                <div className="aspect-[4/3] w-[min(88vw,900px,104svh)]">
-                  <PlaceholderScene index={items[open].index} className="h-full w-full" />
-                </div>
-              )}
-            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={asset(items[open].src)}
+              alt={items[open].alt}
+              decoding="async"
+              className="block h-auto max-h-[78svh] w-auto max-w-full rounded-[2rem] bg-moss object-contain ring-4 ring-white/90"
+            />
             <figcaption className="mt-3 rounded-full bg-cream px-4 py-1.5 text-center text-sm font-extrabold text-forest">
               {items[open].alt} · {open + 1}/{items.length}
             </figcaption>

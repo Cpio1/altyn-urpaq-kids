@@ -5,60 +5,28 @@ import { hero } from "@/config/site";
 import { asset } from "@/lib/asset";
 import { useLang } from "@/lib/i18n";
 import { SoundOffIcon, SoundOnIcon } from "../decor/Icons";
-import { RoundTree, PineTree, Cloud } from "../decor/Forest";
 
-/** Органическая маска для фото главного экрана. */
+/**
+ * Асимметричная органическая маска для фото главного экрана.
+ * Края волнистые, но без глубоких «вырезов» — лица детей по краям кадра не срезаются.
+ */
 function BlobClip() {
   return (
     <svg aria-hidden width="0" height="0" className="absolute">
       <defs>
         <clipPath id="hero-blob" clipPathUnits="objectBoundingBox">
-          <path d="M.52.02C.69.0.86.07.94.22c.08.15.07.3.04.45-.03.16-.1.29-.23.38C.62.99.45 1.01.3.95.15.89.05.78.02.62-.01.46.02.31.11.19.2.08.35.04.52.02z" />
+          <path d="M.47.01C.63-.01.8.03.91.13c.1.1.09.24.07.37-.02.13.04.25.01.38-.03.1-.12.12-.24.11C.63.98.52 1.01.4.99.26.97.12.96.05.86-.02.76.02.63.01.5 0 .37-.02.23.06.13.15.03.32.03.47.01z" />
         </clipPath>
       </defs>
     </svg>
   );
 }
 
-/** Иллюстрация-заглушка, если фото ещё не загружено в public/. */
-function HeroFallback({ label }: { label: string }) {
-  return (
-    <div className="absolute inset-0 bg-gradient-to-b from-sky via-[#D9F1C6] to-moss">
-      <Cloud className="drift absolute top-[14%] left-[12%] w-[26%]" />
-      <Cloud className="drift-slow absolute top-[30%] left-[52%] w-[16%]" color="#FFEDC4" />
-      <svg aria-hidden viewBox="0 0 300 200" preserveAspectRatio="xMidYMax slice" className="absolute inset-x-0 bottom-0 h-[62%] w-full">
-        <path d="M0 120c50-20 100-22 150-8s100 12 150-6v94H0z" fill="#65B849" />
-        {/* домик садика */}
-        <path d="M110 70l40-30 40 30v62h-80z" fill="#FFF8E7" />
-        <path d="M100 76l50-40 50 40" stroke="#FF9854" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-        <rect x="140" y="98" width="20" height="34" rx="10" fill="#FFD43B" />
-        <circle cx="126" cy="92" r="8" fill="#B0E2FB" />
-        <circle cx="174" cy="92" r="8" fill="#B0E2FB" />
-        <circle cx="150" cy="66" r="6" fill="#FFD43B" />
-        <path d="M0 150c60-16 120-14 160-4s100 10 140-2v56H0z" fill="#479A2E" />
-      </svg>
-      <RoundTree className="sway absolute bottom-[14%] left-[8%] w-[18%]" />
-      <PineTree className="sway-alt absolute right-[8%] bottom-[14%] w-[13%]" />
-      <span className="absolute bottom-[7%] left-1/2 -translate-x-1/2 rounded-full bg-cream/90 px-3 py-1 text-center text-xs font-bold whitespace-nowrap text-forest/80 lg:text-sm">
-        {label}
-      </span>
-    </div>
-  );
-}
-
 export function HeroMedia() {
   const { t } = useLang();
-  const imgRef = useRef<HTMLImageElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [imgOk, setImgOk] = useState(true);
   const [videoOk, setVideoOk] = useState(Boolean(hero.video));
   const [muted, setMuted] = useState(true);
-
-  // изображение могло не загрузиться ещё до гидратации — проверяем вручную
-  useEffect(() => {
-    const img = imgRef.current;
-    if (img && img.complete && img.naturalWidth === 0) setImgOk(false);
-  }, []);
 
   // Автовоспроизведение: сначала пробуем со звуком, браузер обычно запрещает —
   // тогда играем без звука, а звук включается кнопкой (жест пользователя).
@@ -92,38 +60,41 @@ export function HeroMedia() {
   const showVideo = Boolean(hero.video) && videoOk;
 
   return (
-    <div className="relative mx-auto aspect-[1.08] w-[min(74vw,360px)] lg:w-auto lg:h-[min(64vh,560px)] lg:max-w-full">
+    // Пропорции близки к исходному фото 3:4, поэтому кадр почти не обрезается:
+    // телефон — 0.86 (чуть шире, чтобы экран не был слишком высоким), десктоп — 0.8.
+    <div className="relative mx-auto aspect-[0.86] w-[min(76vw,340px)] lg:aspect-[0.8] lg:h-[min(66vh,580px)] lg:w-auto lg:max-w-full">
       <BlobClip />
-      {/* цветная «тень»-рамка */}
+      {/* цветные «тени»-рамки */}
       <div aria-hidden className="blob-a morph absolute -inset-[4%] translate-x-[3%] translate-y-[3%] bg-sun/70" />
       <div aria-hidden className="blob-c morph absolute -inset-[2%] -translate-x-[2%] bg-moss" />
 
       <div className="absolute inset-0 overflow-hidden bg-moss" style={{ clipPath: "url(#hero-blob)" }}>
-        {!imgOk && !showVideo && <HeroFallback label={t.hero.photoSoon} />}
-        {imgOk && !showVideo && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            ref={imgRef}
-            src={asset(hero.image)}
-            alt={t.hero.photoAlt}
-            onError={() => setImgOk(false)}
-            className="h-full w-full object-cover"
-            fetchPriority="high"
-            decoding="async"
-          />
-        )}
-        {showVideo && hero.video && (
+        {showVideo && hero.video ? (
           <video
             ref={videoRef}
             className="h-full w-full object-cover"
             src={asset(hero.video)}
-            poster={imgOk ? asset(hero.videoPoster) : undefined}
+            poster={asset(hero.videoPoster)}
             playsInline
             loop
             muted
             preload="metadata"
             onError={() => setVideoOk(false)}
             aria-label={t.hero.photoAlt}
+          />
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={asset(hero.image)}
+            srcSet={`${asset(hero.imageSmall)} 600w, ${asset(hero.image)} ${hero.imageWidth}w`}
+            sizes="(min-width: 1024px) 470px, 76vw"
+            width={hero.imageWidth}
+            height={Math.round((hero.imageWidth * 4) / 3)}
+            alt={t.hero.photoAlt}
+            // кадр смещён вниз: сверху стена с плакатами, внизу — дети за столами
+            className="h-full w-full object-cover object-[50%_62%] lg:object-[50%_58%]"
+            fetchPriority="high"
+            decoding="async"
           />
         )}
       </div>
