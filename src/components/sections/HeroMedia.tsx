@@ -62,7 +62,9 @@ export function HeroMedia() {
   return (
     // Пропорции близки к исходному фото 3:4, поэтому кадр почти не обрезается:
     // телефон — 0.86 (чуть шире, чтобы экран не был слишком высоким), десктоп — 0.8.
-    <div className="relative mx-auto aspect-[0.86] w-[min(76vw,340px)] lg:aspect-[0.8] lg:h-[min(66vh,580px)] lg:w-auto lg:max-w-full">
+    // Ширина на десктопе считается от высоты экрана, но не больше 40% ширины окна —
+    // так пропорции рамки сохраняются и на узких ноутбуках.
+    <div className="relative mx-auto aspect-[0.86] w-[min(80vw,360px)] lg:aspect-[0.8] lg:w-[min(40vw,calc(min(72svh,640px)*0.8))]">
       <BlobClip />
       {/* цветные «тени»-рамки */}
       <div aria-hidden className="blob-a morph absolute -inset-[4%] translate-x-[3%] translate-y-[3%] bg-sun/70" />
@@ -87,7 +89,7 @@ export function HeroMedia() {
           <img
             src={asset(hero.image)}
             srcSet={`${asset(hero.imageSmall)} 600w, ${asset(hero.image)} ${hero.imageWidth}w`}
-            sizes="(min-width: 1024px) 470px, 76vw"
+            sizes="(min-width: 1024px) 520px, 80vw"
             width={hero.imageWidth}
             height={Math.round((hero.imageWidth * 4) / 3)}
             alt={t.hero.photoAlt}
