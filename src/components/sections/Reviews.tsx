@@ -181,6 +181,7 @@ export function Reviews() {
           { top: "80%", left: "12%", w: "48px", color: "#D9C6F6", hideMobile: true },
         ]}
       />
+      <div aria-hidden className="bg-hearts pointer-events-none absolute inset-0 -z-10" />
       <div aria-hidden className="blob-e morph absolute -top-16 -right-16 -z-10 h-60 w-60 bg-rose/60" />
       <div aria-hidden className="blob-b morph absolute -bottom-20 -left-16 -z-10 h-56 w-56 bg-moss/50" />
       <Butterfly className="arc-fly absolute top-[18%] left-[8%] hidden w-11 lg:block" />

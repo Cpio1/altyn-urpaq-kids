@@ -124,12 +124,6 @@ video {
 .arch { border-radius: 999px 999px 28px 28px; }
 .leaf-shape { border-radius: 0 70% 0 70%; }
 .leaf-shape-r { border-radius: 70% 0 70% 0; }
-/* Мягкие органические формы для фото галереи (не срезают края кадра) */
-.ph-1 { border-radius: 46% 54% 34% 40% / 22% 20% 16% 18%; }
-.ph-2 { border-radius: 50% 50% 28px 28px / 36% 36% 28px 28px; }
-.ph-3 { border-radius: 30% 44% 48% 36% / 16% 22% 20% 24%; }
-.ph-4 { border-radius: 40% 40% 46% 34% / 18% 18% 24% 16%; }
-.ph-5 { border-radius: 52% 32% 40% 46% / 24% 16% 22% 20%; }
 .pebble { border-radius: 58% 42% 52% 48% / 60% 55% 45% 40%; }
 
 .morph {
@@ -352,4 +346,66 @@ video {
     from { opacity: 0; transform: scale(0.9) rotate(-1deg); }
     to { opacity: 1; transform: none; }
   }
+}
+
+/* ---------- Фоторамки необычной формы (SVG clip-path из ShapeDefs) ----------
+ * .frame — белая «рамка» той же формы; внутри .frame-in — само фото с отступом. */
+.frame-cloud { clip-path: url(#clip-cloud); }
+.frame-drop { clip-path: url(#clip-drop); }
+.frame-wave { clip-path: url(#clip-wave); }
+.frame-arch { clip-path: url(#clip-arch); }
+.frame-blob { clip-path: url(#clip-blob); }
+.frame-map { clip-path: url(#clip-map); }
+.frame { background: #fff; padding: 5px; }
+.frame > .frame-in { width: 100%; height: 100%; overflow: hidden; }
+/* тень для фигур с clip-path — через filter у родителя */
+.shape-shadow { filter: drop-shadow(0 14px 18px rgba(47, 90, 42, 0.28)); }
+
+/* ---------- Органические формы для широких блоков ----------
+ * В отличие от blob-* (проценты), радиусы в rem: на широком блоке форма остаётся
+ * живой и асимметричной, но не превращается в эллипс и не срезает текст. */
+.org-1 { border-radius: 2.4rem 4.2rem 2.8rem 4.6rem / 3rem 3.4rem 4rem 2.6rem; }
+.org-2 { border-radius: 4.4rem 2.4rem 4rem 2.8rem / 2.8rem 4rem 3rem 3.6rem; }
+.org-3 { border-radius: 3.2rem 3.2rem 4.8rem 2.2rem / 4.2rem 2.6rem 3.2rem 3rem; }
+.org-4 { border-radius: 2.2rem 4.8rem 3.4rem 3rem / 3.6rem 3rem 4.4rem 2.4rem; }
+.org-sm-1 { border-radius: 1.4rem 2.4rem 1.6rem 2.6rem / 1.8rem 2rem 2.4rem 1.5rem; }
+.org-sm-2 { border-radius: 2.4rem 1.4rem 2.2rem 1.6rem / 1.6rem 2.4rem 1.8rem 2.2rem; }
+.org-sm-3 { border-radius: 1.8rem 1.8rem 2.8rem 1.3rem / 2.4rem 1.5rem 1.8rem 1.8rem; }
+.org-sm-4 { border-radius: 1.3rem 2.8rem 2rem 1.8rem / 2rem 1.8rem 2.6rem 1.4rem; }
+
+/* «Строчка» — пунктирный шов внутри карточки, как на детской аппликации */
+.stitch { position: relative; }
+.stitch::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 2px dashed var(--stitch, rgba(101, 184, 73, 0.45));
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+/* ---------- Лёгкие узоры фона секций (разные в каждом разделе) ---------- */
+.bg-stars {
+  background-image:
+    radial-gradient(circle at 12% 18%, rgba(255, 212, 59, 0.55) 0 3px, transparent 4px),
+    radial-gradient(circle at 78% 30%, rgba(177, 138, 232, 0.45) 0 2.5px, transparent 3.5px),
+    radial-gradient(circle at 40% 72%, rgba(255, 152, 84, 0.4) 0 3px, transparent 4px),
+    radial-gradient(circle at 90% 84%, rgba(101, 199, 247, 0.45) 0 2.5px, transparent 3.5px);
+  background-size: 260px 220px;
+}
+.bg-waves {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='40'%3E%3Cpath d='M0 20c20-12 40-12 60 0s40 12 60 0' fill='none' stroke='%2365B849' stroke-opacity='.16' stroke-width='3'/%3E%3C/svg%3E");
+  background-size: 120px 40px;
+}
+.bg-confetti {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='160'%3E%3Cg fill-opacity='.22'%3E%3Ccircle cx='20' cy='24' r='4' fill='%23FF9854'/%3E%3Crect x='120' y='30' width='9' height='9' rx='2' transform='rotate(20 124 34)' fill='%2365B849'/%3E%3Cpath d='M70 110l5 9 10 1-7 7 2 10-10-5-9 5 2-10-7-7 10-1z' fill='%23FFD43B'/%3E%3Ccircle cx='150' cy='120' r='3' fill='%23B18AE8'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 180px 160px;
+}
+.bg-hearts {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='140'%3E%3Cg fill-opacity='.16'%3E%3Cpath d='M30 40s-12-7-12-15a6 6 0 0112-2 6 6 0 0112 2c0 8-12 15-12 15z' fill='%23F2654A'/%3E%3Cpath d='M118 104s-9-5-9-11a4.5 4.5 0 019-1.5 4.5 4.5 0 019 1.5c0 6-9 11-9 11z' fill='%23B18AE8'/%3E%3Ccircle cx='110' cy='30' r='3' fill='%23FFD43B'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 160px 140px;
+}
+.bg-leaves {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='170'%3E%3Cg fill='%2365B849' fill-opacity='.13'%3E%3Cpath d='M30 50c0-14 12-22 24-22 0 14-12 22-24 22z'/%3E%3Cpath d='M150 120c0-12 10-19 21-19 0 12-10 19-21 19z'/%3E%3C/g%3E%3Ccircle cx='120' cy='40' r='3' fill='%23FFD43B' fill-opacity='.4'/%3E%3C/svg%3E");
+  background-size: 200px 170px;
 }

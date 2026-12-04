@@ -40,14 +40,15 @@ export function Contacts() {
   const { t, lang } = useLang();
 
   const rows = [
-    { icon: <PinIcon className="h-5 w-5" />, label: t.contacts.address, value: site.address[lang], bg: "bg-peach/45", shape: "blob-a" },
-    { icon: <PhoneIcon className="h-5 w-5" />, label: t.contacts.phone, value: site.phone.display, links: [site.phone, site.phone2], bg: "bg-moss", shape: "blob-c" },
-    { icon: <ClockIcon className="h-5 w-5" />, label: t.contacts.hours, value: site.hours, bg: "bg-sun/70", shape: "blob-e" },
-    { icon: <InstagramIcon className="h-5 w-5" />, label: t.contacts.instagram, value: `@${site.instagram.handle}`, href: site.instagram.url, external: true, bg: "bg-rose", shape: "blob-d" },
+    { icon: <PinIcon className="h-5 w-5" />, label: t.contacts.address, value: site.address[lang], bg: "bg-peach/45", shape: "org-sm-1" },
+    { icon: <PhoneIcon className="h-5 w-5" />, label: t.contacts.phone, value: site.phone.display, links: [site.phone, site.phone2], bg: "bg-moss", shape: "org-sm-2" },
+    { icon: <ClockIcon className="h-5 w-5" />, label: t.contacts.hours, value: site.hours, bg: "bg-sun/70", shape: "org-sm-3" },
+    { icon: <InstagramIcon className="h-5 w-5" />, label: t.contacts.instagram, value: `@${site.instagram.handle}`, href: site.instagram.url, external: true, bg: "bg-rose", shape: "org-sm-4" },
   ];
 
   return (
     <section id="contacts" aria-labelledby="contacts-title" className="section section-screen bg-[#E6F6D6] pt-14 pb-24 lg:pt-[4vh] lg:pb-[9vh]">
+      <div aria-hidden className="bg-stars pointer-events-none absolute inset-0 -z-10" />
       <Sky
         clouds={[
           { top: "6%", left: "4%", w: "70px", color: "#ffffff" },
@@ -68,7 +69,7 @@ export function Contacts() {
             {rows.map((r, i) => {
               const inner = (
                 <>
-                  <span className={`${r.shape} flex h-10 w-10 shrink-0 items-center justify-center bg-white text-forest`}>{r.icon}</span>
+                  <span className={`${["blob-a", "blob-c", "blob-e", "blob-b"][i]} flex h-10 w-10 shrink-0 items-center justify-center bg-white text-forest`}>{r.icon}</span>
                   <span className="min-w-0">
                     <span className="block text-[11px] font-extrabold tracking-wide text-cocoa/60 uppercase">{r.label}</span>
                     {r.links ? (
@@ -131,7 +132,10 @@ export function Contacts() {
 
         {/* Карта 2GIS */}
         <Reveal variant="pop" delay={120} className="relative mx-auto w-full max-w-xl lg:max-w-none">
-          <div className="blob-f relative h-[300px] overflow-hidden bg-moss shadow-[0_24px_40px_-28px_rgba(47,90,42,.8)] ring-[6px] ring-white sm:h-[360px] lg:h-[min(54vh,460px)]">
+          <div aria-hidden className="frame-map absolute -inset-[3%] translate-x-[2%] translate-y-[3%] bg-sun/60" />
+          <div className="shape-shadow relative">
+          <div className="frame frame-map relative h-[300px] p-[6px] sm:h-[360px] lg:h-[min(54vh,460px)]">
+          <div className="frame-in frame-map relative bg-moss">
             {map2gis.embedUrl ? (
               <iframe
                 src={map2gis.embedUrl}
@@ -144,6 +148,8 @@ export function Contacts() {
             ) : (
               <MapPlaceholder label={t.contacts.mapSoon} />
             )}
+          </div>
+          </div>
           </div>
           {map2gis.routeUrl && (
             <a

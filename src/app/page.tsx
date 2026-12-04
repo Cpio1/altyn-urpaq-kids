@@ -1,6 +1,7 @@
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { EnrollModal } from "@/components/Enroll";
+import { ShapeDefs } from "@/components/decor/ShapeDefs";
 import { Hero } from "@/components/sections/Hero";
 import { About } from "@/components/sections/About";
 import { Groups } from "@/components/sections/Groups";
@@ -15,6 +16,7 @@ import { Contacts } from "@/components/sections/Contacts";
 export default function Home() {
   return (
     <>
+      <ShapeDefs />
       <Header />
       <main>
         <Hero />

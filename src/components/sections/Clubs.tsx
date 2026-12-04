@@ -31,6 +31,7 @@ export function Clubs() {
           { top: "84%", left: "28%", w: "50px", color: "#D9C6F6", hideMobile: true },
         ]}
       />
+      <div aria-hidden className="bg-confetti pointer-events-none absolute inset-0 -z-10 opacity-80" />
       <div aria-hidden className="blob-e morph absolute top-[30%] -left-24 -z-10 h-64 w-64 bg-sun/35" />
       <div aria-hidden className="blob-a morph absolute -right-16 bottom-0 -z-10 h-64 w-64 bg-peach/30" />
 

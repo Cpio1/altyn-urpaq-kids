@@ -50,13 +50,14 @@ export function Documents() {
           { top: "16%", left: "86%", w: "64px", color: "#FFDFAE", slow: true },
         ]}
       />
+      <div aria-hidden className="bg-leaves pointer-events-none absolute inset-0 -z-10" />
       <div aria-hidden className="blob-d morph absolute -top-16 right-[30%] -z-10 h-56 w-56 bg-lilac/70" />
-      <div className="mx-auto grid w-full max-w-6xl items-center gap-8 px-4 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14 lg:px-8">
-        <Reveal variant="left" className="mx-auto w-full max-w-[260px] lg:max-w-[340px]">
+      <div className="mx-auto grid w-full max-w-6xl items-center gap-6 px-4 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14 lg:px-8">
+        <Reveal variant="left" className="order-2 mx-auto w-full max-w-[180px] sm:max-w-[240px] lg:order-1 lg:max-w-[340px]">
           <StumpScene className="aspect-[1.2] w-full" />
         </Reveal>
 
-        <div>
+        <div className="order-1 lg:order-2">
           <SectionTitle id="documents-title" title={t.documents.title} lead={t.documents.lead} align="responsive" accent="#B18AE8" />
 
           {hasDocs ? (
@@ -67,7 +68,7 @@ export function Documents() {
                     href={d.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={`wiggle-on-hover btn-bouncy flex items-center gap-3 bg-white py-2.5 pr-4 pl-2.5 shadow-[0_12px_24px_-18px_rgba(91,62,42,.7)] ${i % 3 === 0 ? "blob-a" : i % 3 === 1 ? "blob-f" : "blob-d"}`}
+                    className={`wiggle-on-hover btn-bouncy flex items-center gap-3 bg-white py-2.5 pr-4 pl-2.5 shadow-[0_12px_24px_-18px_rgba(91,62,42,.7)] ${i % 3 === 0 ? "org-sm-1" : i % 3 === 1 ? "org-sm-2" : "org-sm-3"}`}
                   >
                     <FolderIcon className="wiggle-target w-12 shrink-0" color={folderColors[i % folderColors.length]} />
                     <span className="min-w-0 text-left">
@@ -84,8 +85,11 @@ export function Documents() {
             </ul>
           ) : (
             <Reveal variant="up" className="relative mx-auto mt-6 max-w-xl lg:mx-0">
-              <div className="blob-f relative bg-white/85 px-7 py-6 text-center shadow-[0_18px_36px_-26px_rgba(91,62,42,.7)] lg:px-9 lg:text-left">
+              {/* «ярлычок» папки над карточкой */}
+              <span aria-hidden className="org-sm-2 absolute -top-4 left-10 h-8 w-28 bg-lilac" />
+              <div className="stitch org-2 relative bg-white/90 px-7 py-6 text-center shadow-[0_18px_36px_-26px_rgba(91,62,42,.7)] [--stitch:rgba(177,138,232,.5)] lg:px-9 lg:text-left">
                 <Leaf className="sway absolute -top-3 right-12 w-6" color="#B18AE8" />
+                <FileIcon className="bob absolute -top-6 -right-3 w-9 rotate-12" color="#FF9854" />
                 <p className="text-lg font-black text-forest">{t.documents.emptyTitle}</p>
                 <p className="mt-1.5 text-sm leading-relaxed font-semibold text-cocoa/75">{t.documents.emptyText}</p>
                 <div className="mt-4 flex flex-wrap justify-center gap-2 lg:justify-start" aria-hidden>

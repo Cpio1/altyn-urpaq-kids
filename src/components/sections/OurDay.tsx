@@ -137,6 +137,7 @@ export function OurDay() {
           { top: "88%", left: "40%", w: "52px", color: "#D9C6F6", hideMobile: true },
         ]}
       />
+      <div aria-hidden className="bg-stars pointer-events-none absolute inset-0 -z-10" />
       <div aria-hidden className="blob-e morph absolute -top-20 -right-20 -z-10 h-72 w-72 bg-sun/30" />
       <div aria-hidden className="blob-a morph absolute -bottom-24 -left-20 -z-10 h-64 w-64 bg-sky/50" />
 

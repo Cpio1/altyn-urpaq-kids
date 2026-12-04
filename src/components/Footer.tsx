@@ -43,7 +43,7 @@ export function Footer() {
           </a>
         </div>
       </div>
-      <p className="border-t border-cream/10 py-3 text-center text-xs text-cream/60">
+      <p className="border-t border-cream/10 py-3 text-center text-xs text-cream/60" suppressHydrationWarning>
         © {new Date().getFullYear()} {site.legalName} · {t.footer.rights}
       </p>
     </footer>

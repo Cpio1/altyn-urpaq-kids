@@ -97,6 +97,7 @@ export function Nutrition() {
           { top: "90%", left: "56%", w: "50px", color: "#B0E2FB", hideMobile: true },
         ]}
       />
+      <div aria-hidden className="bg-confetti pointer-events-none absolute inset-0 -z-10" />
       <div aria-hidden className="blob-c morph absolute -bottom-28 -left-16 -z-10 h-72 w-72 bg-moss/50" />
       <div aria-hidden className="blob-e morph absolute -top-20 -right-24 -z-10 h-64 w-64 bg-peach/25" />
 
@@ -145,7 +146,7 @@ export function Nutrition() {
               const m = MEALS[i];
               return (
                 <Reveal as="li" key={k} variant="pop" delay={i * 80} className={i % 2 ? "lg:translate-y-[1.2vh]" : ""}>
-                  <article key={`${week.number}-${day}`} className={`gal-in ${CARD_SHAPES[i]} ${m.soft} flex h-full flex-col px-3 pt-3 pb-4 shadow-[0_16px_28px_-22px_rgba(91,62,42,.75)] ring-[3px] ring-white lg:px-[1vw] lg:pt-[1.4vh] lg:pb-[2vh]`} style={{ animationDelay: `${i * 50}ms` }}>
+                  <article key={`${week.number}-${day}`} className={`gal-in stitch ${CARD_SHAPES[i]} ${m.soft} flex h-full flex-col px-3 pt-3 pb-4 shadow-[0_16px_28px_-22px_rgba(91,62,42,.75)] ring-[3px] ring-white lg:px-[1vw] lg:pt-[1.4vh] lg:pb-[2vh]`} style={{ animationDelay: `${i * 50}ms`, ["--stitch" as string]: `${m.dot}55` }}>
                     <header className="flex items-center gap-2">
                       <span className={`${m.head} blob-b flex h-11 w-11 shrink-0 items-center justify-center shadow-sm lg:h-[clamp(2.6rem,6vh,3.4rem)] lg:w-[clamp(2.6rem,6vh,3.4rem)]`}>
                         <m.Icon className="w-[76%]" />

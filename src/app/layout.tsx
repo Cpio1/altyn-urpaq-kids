@@ -36,12 +36,11 @@ export const metadata: Metadata = {
   },
   twitter: { card: "summary_large_image", title, description, images: ["og-image.png"] },
   robots: { index: true, follow: true },
-  other: { "color-scheme": "light only" },
+  other: { "color-scheme": "light only", "supported-color-schemes": "light only" },
 };
 
 export const viewport: Viewport = {
   themeColor: "#FFF8E7",
-  colorScheme: "light",
   width: "device-width",
   initialScale: 1,
 };

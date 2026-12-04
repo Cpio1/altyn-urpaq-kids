@@ -22,10 +22,10 @@ npm run build    # статический сайт в папке out/
 | Все тексты RU / KZ | `src/config/i18n.ts` |
 
 ### Фото главного экрана
-Положите `public/main-page.png`. Пока файла нет, показывается иллюстрация.
+Фото главного экрана — `public/gallery/main-page.jpeg` (облегчённая копия для телефонов — `public/gallery/sm/main-page.jpeg`).
 
 ### Видео
-Положите `public/main-page2.mp4` и укажите в `site.ts`: `video: "/main-page2.mp4"`.
+Положите `public/gallery/main-page2.mp4` и укажите в `site.ts`: `video: "/gallery/main-page2.mp4"`.
 Видео стартует без звука (браузеры запрещают автозвук), кнопка «Включить звук» включает его.
 
 ### Галерея

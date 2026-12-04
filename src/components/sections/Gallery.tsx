@@ -18,10 +18,12 @@ type Item = { src: string; small?: string; width: number; height: number; room: 
  * такие фото не растягиваются и почти не обрезаются (object-cover в той же пропорции).
  * Горизонтальные фото показываются целиком (object-contain) поверх размытой копии
  * того же кадра — без пустых полос и без обрезки.
- * Формы мягкие (.ph-*), чтобы скругления не задевали лица по краям.
+ * Рамки разной формы (облако, волна, капля, арка, клякса) с белым «кантом»;
+ * края у форм неглубокие, чтобы не задевать лица по краям кадра.
  * Лёгкий наклон и «шахматный» сдвиг по вертикали дают живую композицию.
  */
-const SHAPES = ["ph-1", "ph-2", "ph-3", "ph-4", "ph-5"];
+// разные рамки: облако, волна, капля, арка, клякса (SVG clip-path из ShapeDefs)
+const SHAPES = ["frame-cloud", "frame-wave", "frame-drop", "frame-arch", "frame-blob"];
 const TILT = [-2, 1.5, -1, 2, -1.5];
 // сдвиг вниз (в % высоты ячейки) для десктопа / планшета и для телефона
 const LIFT_DESKTOP = [0, 7, 2, 8, 0];
@@ -234,51 +236,55 @@ export function Gallery() {
                   onClick={() => show(item.index)}
                   aria-label={item.alt}
                   style={{ rotate: `${TILT[(item.index + i) % TILT.length]}deg` }}
-                  className={`group relative block aspect-[3/4] w-full overflow-hidden ${SHAPES[item.index % SHAPES.length]} bg-moss shadow-[0_16px_28px_-18px_rgba(47,90,42,.85)] ring-4 ring-white transition-transform duration-500 ease-[cubic-bezier(.34,1.56,.64,1)] hover:-translate-y-1.5 hover:scale-[1.03] focus-visible:-translate-y-1.5`}
+                  className="group shape-shadow relative block w-full transition-transform duration-500 ease-[cubic-bezier(.34,1.56,.64,1)] hover:-translate-y-1.5 hover:scale-[1.03] focus-visible:-translate-y-1.5"
                 >
-                  {item.width > item.height ? (
-                    <>
-                      {/* размытая подложка из того же фото: заполняет ячейку 3:4 */}
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={asset(item.small ?? item.src)}
-                        alt=""
-                        aria-hidden
-                        loading="lazy"
-                        decoding="async"
-                        className="absolute inset-0 h-full w-full scale-125 object-cover opacity-80 blur-lg"
-                      />
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={asset(item.src)}
-                        srcSet={item.small ? `${asset(item.small)} 800w, ${asset(item.src)} ${item.width}w` : undefined}
-                        sizes="(min-width: 1024px) 220px, (min-width: 640px) 25vw, 50vw"
-                        width={item.width}
-                        height={item.height}
-                        alt=""
-                        loading="lazy"
-                        decoding="async"
-                        className="relative h-full w-full object-contain drop-shadow-[0_6px_10px_rgba(0,0,0,.25)] transition-transform duration-700 group-hover:scale-105"
-                      />
-                    </>
-                  ) : (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={asset(item.src)}
-                      srcSet={item.small ? `${asset(item.small)} 600w, ${asset(item.src)} ${item.width}w` : undefined}
-                      sizes="(min-width: 1024px) 220px, (min-width: 640px) 25vw, 50vw"
-                      width={item.width}
-                      height={item.height}
-                      alt=""
-                      loading="lazy"
-                      decoding="async"
-                      style={item.focus ? { objectPosition: item.focus } : undefined}
-                      className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-                    />
-                  )}
-                  <span className="pointer-events-none absolute inset-x-0 bottom-[7%] mx-auto hidden w-max max-w-[86%] translate-y-2 truncate rounded-full bg-cream/95 px-3 py-1 text-xs font-extrabold text-forest opacity-0 shadow-sm transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 sm:block">
-                    {item.alt}
-                  </span>
+                  <div className={`frame ${SHAPES[item.index % SHAPES.length]} aspect-[3/4] w-full`}>
+                    <div className={`frame-in ${SHAPES[item.index % SHAPES.length]} relative bg-moss`}>
+                      {item.width > item.height ? (
+                        <>
+                          {/* размытая подложка из того же фото: заполняет ячейку 3:4 */}
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={asset(item.small ?? item.src)}
+                            alt=""
+                            aria-hidden
+                            loading="lazy"
+                            decoding="async"
+                            className="absolute inset-0 h-full w-full scale-125 object-cover opacity-80 blur-lg"
+                          />
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={asset(item.src)}
+                            srcSet={item.small ? `${asset(item.small)} 800w, ${asset(item.src)} ${item.width}w` : undefined}
+                            sizes="(min-width: 1024px) 220px, (min-width: 640px) 25vw, 50vw"
+                            width={item.width}
+                            height={item.height}
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                            className="relative h-full w-full object-contain drop-shadow-[0_6px_10px_rgba(0,0,0,.25)] transition-transform duration-700 group-hover:scale-105"
+                          />
+                        </>
+                      ) : (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={asset(item.src)}
+                          srcSet={item.small ? `${asset(item.small)} 600w, ${asset(item.src)} ${item.width}w` : undefined}
+                          sizes="(min-width: 1024px) 220px, (min-width: 640px) 25vw, 50vw"
+                          width={item.width}
+                          height={item.height}
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                          style={item.focus ? { objectPosition: item.focus } : undefined}
+                          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                        />
+                      )}
+                      <span className="pointer-events-none absolute inset-x-0 bottom-[7%] mx-auto hidden w-max max-w-[86%] translate-y-2 truncate rounded-full bg-cream/95 px-3 py-1 text-xs font-extrabold text-forest opacity-0 shadow-sm transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 sm:block">
+                        {item.alt}
+                      </span>
+                    </div>
+                  </div>
                 </button>
               </li>
             ))}
