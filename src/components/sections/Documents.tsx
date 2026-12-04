@@ -102,7 +102,7 @@ export function Documents() {
           )}
         </div>
       </div>
-      <Wave color="#E6F6D6" />
+      <Wave color="#FFEEF0" />
     </section>
   );
 }

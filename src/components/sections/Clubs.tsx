@@ -1,12 +1,14 @@
 "use client";
 
+import { useState } from "react";
+import type { ClubKey } from "@/config/clubs";
 import { useLang } from "@/lib/i18n";
+import { ClubModal } from "./ClubModal";
 import { Reveal } from "../Reveal";
 import { SectionTitle } from "../SectionTitle";
 import { Sky, Wave } from "../Sky";
+import { ChevronIcon } from "../decor/Icons";
 import { AbacusIcon, ArtIcon, DanceIcon, TaekwondoIcon, Leaf, Flower, Butterfly, Owl, Sprout } from "../decor/Forest";
-
-type ClubKey = "dance" | "taekwondo" | "art" | "math";
 
 const clubs: { key: ClubKey; Icon: typeof DanceIcon; shape: string; bg: string; accent: string; offset: string; rot: string }[] = [
   { key: "dance", Icon: DanceIcon, shape: "blob-a", bg: "from-[#FFCBB8] to-peach", accent: "#EE7A35", offset: "lg:translate-y-[6vh]", rot: "-rotate-2" },
@@ -17,6 +19,8 @@ const clubs: { key: ClubKey; Icon: typeof DanceIcon; shape: string; bg: string; 
 
 export function Clubs() {
   const { t } = useLang();
+  const [open, setOpen] = useState<ClubKey | null>(null);
+  const current = clubs.find((c) => c.key === open);
 
   return (
     <section id="clubs" aria-labelledby="clubs-title" className="section section-screen bg-[#FFEADB] py-14 lg:py-[4vh]">
@@ -47,8 +51,11 @@ export function Clubs() {
               const item = t.clubs.items[c.key];
               return (
                 <Reveal as="li" key={c.key} variant="pop" delay={i * 110} className={`${c.offset} ${i % 2 ? "translate-y-6 lg:translate-y-0" : ""}`}>
-                  <div
-                    className={`wiggle-on-hover group ${c.shape} relative flex h-full flex-col items-center bg-gradient-to-b ${c.bg} px-3 pt-4 pb-5 text-center shadow-[0_18px_30px_-22px_rgba(91,62,42,.6)] transition-[transform,border-radius] duration-700 ease-[cubic-bezier(.34,1.56,.64,1)] hover:-translate-y-2 hover:rotate-0 lg:px-5 lg:pt-[2.4vh] lg:pb-[3vh] ${c.rot}`}
+                  <button
+                    type="button"
+                    onClick={() => setOpen(c.key)}
+                    aria-haspopup="dialog"
+                    className={`wiggle-on-hover group ${c.shape} relative flex h-full w-full cursor-pointer flex-col items-center bg-gradient-to-b ${c.bg} px-3 pt-4 pb-5 text-center shadow-[0_18px_30px_-22px_rgba(91,62,42,.6)] transition-[transform,border-radius] duration-700 ease-[cubic-bezier(.34,1.56,.64,1)] hover:-translate-y-2 hover:rotate-0 lg:px-5 lg:pt-[2.4vh] lg:pb-[3vh] ${c.rot}`}
                   >
                     <div className="blob-b flex aspect-square w-[66%] max-w-[150px] items-center justify-center bg-white/75 lg:w-[min(58%,20vh)]">
                       <c.Icon className="wiggle-target w-[78%]" />
@@ -57,7 +64,14 @@ export function Clubs() {
                       {item.name}
                     </h3>
                     <p className="mt-1 text-[12.5px] leading-snug font-semibold text-cocoa/75 sm:text-sm lg:text-[clamp(0.8rem,1.8vh,0.98rem)]">{item.note}</p>
-                  </div>
+                    <span
+                      className="mt-2 inline-flex items-center gap-1 rounded-full bg-white/85 px-3 py-1 text-[12.5px] font-extrabold shadow-sm transition-transform duration-300 group-hover:scale-105 sm:text-sm lg:mt-[1.2vh]"
+                      style={{ color: c.accent }}
+                    >
+                      {t.clubs.open}
+                      <ChevronIcon className="h-3.5 w-3.5" />
+                    </span>
+                  </button>
                 </Reveal>
               );
             })}
@@ -69,6 +83,7 @@ export function Clubs() {
           <Sprout className="sway absolute right-[30%] -bottom-12 hidden w-8 lg:block" />
         </div>
       </div>
+      <ClubModal club={open} onClose={() => setOpen(null)} Icon={current?.Icon} accent={current?.accent} bg={current?.bg} />
       <Wave color="#DEF3FD" />
     </section>
   );

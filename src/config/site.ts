@@ -62,31 +62,66 @@ export const hero = {
  * src    — фото в полном размере (десктоп и полноэкранный просмотр)
  * small  — облегчённая копия 600×800 для телефонов (public/gallery/sm/)
  * width  — ширина исходного файла в пикселях
+ * height — высота исходного файла (по ширине и высоте галерея понимает,
+ *          горизонтальное фото или вертикальное, и не обрезает его)
+ * room   — помещение: groups (групповые), play (игровые), bedrooms (спальни),
+ *          canteen (столовая), halls (залы для занятий), territory (территория)
  * focus  — необязательно: какую часть фото держать в кадре (CSS object-position)
  * Порядок в массиве = порядок в галерее.
  * ------------------------------------------------------------- */
-export type GalleryPhoto = { src: string; small?: string; width: number; focus?: string; alt: Localized };
+/** Помещения для раздела «Обзор детского сада». */
+export const roomKeys = ["groups", "play", "bedrooms", "canteen", "halls", "territory"] as const;
+export type RoomKey = (typeof roomKeys)[number];
 
-const photo = (name: string, width: number, alt: Localized, focus?: string): GalleryPhoto => ({
+export type GalleryPhoto = { src: string; small?: string; width: number; height: number; room: RoomKey; focus?: string; alt: Localized };
+
+const photo = (name: string, width: number, height: number, room: RoomKey, alt: Localized, focus?: string): GalleryPhoto => ({
   src: `/gallery/${name}`,
   small: `/gallery/sm/${name}`,
   width,
+  height,
+  room,
   focus,
   alt,
 });
 
 export const gallery: GalleryPhoto[] = [
-  photo("image1.jpeg", 960, { ru: "Праздник в группе", kz: "Топтағы мереке" }),
-  photo("image7.jpeg", 960, { ru: "Учимся писать", kz: "Жазуды үйренеміз" }),
-  photo("image4.jpeg", 960, { ru: "Игровой уголок", kz: "Ойын бұрышы" }),
-  photo("image9.jpeg", 1200, { ru: "Тренировка по таэквондо", kz: "Таэквондо жаттығуы" }),
-  photo("image3.jpeg", 960, { ru: "Национальный уголок «Ұлттық бұрыш»", kz: "«Ұлттық бұрыш»" }),
-  photo("image8.jpeg", 960, { ru: "Строим из конструктора", kz: "Конструктордан құрастырамыз" }),
-  photo("image5.jpeg", 960, { ru: "Светлая групповая комната", kz: "Жарық топ бөлмесі" }),
-  photo("image10.jpeg", 1200, { ru: "Растяжка на занятии спортом", kz: "Спорт сабағында созылу" }),
-  photo("image2.jpeg", 960, { ru: "Праздничный стол готов", kz: "Мерекелік дастарқан дайын" }),
-  photo("image6.jpeg", 960, { ru: "Игрушки и развивающие игры", kz: "Ойыншықтар мен дамытушы ойындар" }),
+  photo("image20.jpeg", 960, 1280, "territory", { ru: "Здание детского сада", kz: "Балабақша ғимараты" }),
+  photo("image1.jpeg", 960, 1280, "groups", { ru: "Праздник в группе", kz: "Топтағы мереке" }),
+  photo("image14.jpeg", 1280, 960, "play", { ru: "Яркая игровая комната", kz: "Жарқын ойын бөлмесі" }),
+  photo("image7.jpeg", 960, 1280, "groups", { ru: "Учимся писать", kz: "Жазуды үйренеміз" }),
+  photo("image11.jpeg", 960, 1280, "groups", { ru: "Учебный класс", kz: "Оқу сыныбы" }),
+  photo("image4.jpeg", 960, 1280, "play", { ru: "Игровой уголок", kz: "Ойын бұрышы" }),
+  photo("image9.jpeg", 1200, 1600, "halls", { ru: "Тренировка по таэквондо", kz: "Таэквондо жаттығуы" }),
+  photo("image13.jpeg", 960, 1280, "bedrooms", { ru: "Уютная спальня", kz: "Жайлы жатын бөлме" }),
+  photo("image3.jpeg", 960, 1280, "groups", { ru: "Национальный уголок «Ұлттық бұрыш»", kz: "«Ұлттық бұрыш»" }),
+  photo("image18.jpeg", 960, 1280, "groups", { ru: "Групповая комната", kz: "Топ бөлмесі" }),
+  photo("image8.jpeg", 960, 1280, "play", { ru: "Строим из конструктора", kz: "Конструктордан құрастырамыз" }),
+  photo("image15.jpeg", 1280, 960, "play", { ru: "Комната для занятий", kz: "Сабақ бөлмесі" }),
+  photo("image5.jpeg", 960, 1280, "groups", { ru: "Светлая групповая комната", kz: "Жарық топ бөлмесі" }),
+  photo("image10.jpeg", 1200, 1600, "halls", { ru: "Растяжка на занятии спортом", kz: "Спорт сабағында созылу" }),
+  photo("image16.jpeg", 960, 1280, "groups", { ru: "Просторный класс", kz: "Кең сынып" }),
+  photo("image17.jpeg", 960, 1280, "bedrooms", { ru: "Спальня для дневного сна", kz: "Түскі ұйқыға арналған жатын бөлме" }),
+  photo("image2.jpeg", 960, 1280, "groups", { ru: "Праздничный стол готов", kz: "Мерекелік дастарқан дайын" }),
+  photo("image19.jpeg", 960, 1280, "groups", { ru: "Класс для развивающих занятий", kz: "Дамытушы сабақтар сыныбы" }),
+  photo("image12.jpeg", 1280, 960, "bedrooms", { ru: "Спальня младшей группы", kz: "Кіші топтың жатын бөлмесі" }),
+  photo("image6.jpeg", 960, 1280, "play", { ru: "Игрушки и развивающие игры", kz: "Ойыншықтар мен дамытушы ойындар" }),
+  photo("image21.jpeg", 960, 1280, "territory", { ru: "Зелёный двор и беседка", kz: "Жасыл аула мен шатыр" }),
 ];
+
+/* ---------------------------------------------------------------
+ * ВИДЕОЭКСКУРСИЯ (раздел «Обзор детского сада»)
+ * Положите видео в public/videos/tour/ (формат MP4, H.264) и укажите путь:
+ *   src:    "/videos/tour/tour.mp4"
+ *   poster: "/videos/tour/poster.jpg" — обложка (JPG/PNG/WebP). Если не указана,
+ *           используется фото main-page.
+ * Пока src = null — плеер не показывается, раздел выводит фотографии помещений.
+ * Видео загружается только после нажатия кнопки воспроизведения.
+ * ------------------------------------------------------------- */
+export const tourVideo = {
+  src: null as string | null,
+  poster: null as string | null,
+};
 
 /* ---------------------------------------------------------------
  * ДОКУМЕНТЫ
@@ -122,9 +157,11 @@ export const sectionIds = [
   "about",
   "groups",
   "nutrition",
+  "day",
   "clubs",
   "gallery",
   "documents",
+  "reviews",
   "contacts",
 ] as const;
 export type SectionId = (typeof sectionIds)[number];

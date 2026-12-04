@@ -476,3 +476,108 @@ export function FileIcon({ className, style, color = "#65B849" }: C) {
     </svg>
   );
 }
+
+/* ---------------- Наш день ---------------- */
+
+/** Дверь домика-дерева: приём детей */
+export function DoorIcon({ className, style }: P) {
+  return (
+    <svg {...svgProps} viewBox="0 0 80 70" className={className} style={style}>
+      <circle cx="40" cy="30" r="27" fill="#65B849" />
+      <circle cx="20" cy="38" r="14" fill="#7FC463" />
+      <circle cx="60" cy="38" r="14" fill="#52AA36" />
+      <path d="M26 66V42a14 14 0 0128 0v24z" fill="#8D5F3C" />
+      <path d="M31 66V43a9 9 0 0118 0v23z" fill="#FFD43B" />
+      <circle cx="44" cy="54" r="2" fill="#8D5F3C" />
+      <path d="M14 66h52" stroke="#65B849" strokeWidth="4" strokeLinecap="round" />
+      <circle cx="18" cy="22" r="3" fill="#F2654A" />
+      <circle cx="62" cy="20" r="3" fill="#FFD43B" />
+    </svg>
+  );
+}
+
+/** Ребёнок с поднятыми руками: зарядка */
+export function ExerciseIcon({ className, style }: P) {
+  return (
+    <svg {...svgProps} viewBox="0 0 80 70" className={className} style={style}>
+      <circle cx="40" cy="15" r="9" fill="#F3D6B8" />
+      <path d="M32 12c2-7 14-7 16 0" stroke="#5B3E2A" strokeWidth="5" strokeLinecap="round" fill="none" />
+      <path d="M31 28c3-3 15-3 18 0l2 18H29z" fill="#65C7F7" />
+      <path d="M32 30L18 12M48 30l14-18" stroke="#F3D6B8" strokeWidth="5" strokeLinecap="round" />
+      <path d="M35 46l-8 18M45 46l8 18" stroke="#3B6EA5" strokeWidth="6" strokeLinecap="round" />
+      <path d="M10 8l4 4M70 8l-4 4M8 20h5M72 20h-5" stroke="#FFD43B" strokeWidth="3" strokeLinecap="round" />
+      <ellipse cx="40" cy="66" rx="22" ry="3" fill="#65B849" opacity=".35" />
+    </svg>
+  );
+}
+
+/** Книжка с буквами: развивающие занятия */
+export function BookIcon({ className, style }: P) {
+  return (
+    <svg {...svgProps} viewBox="0 0 80 70" className={className} style={style}>
+      <path d="M40 18c-8-6-20-8-32-6v46c12-2 24 0 32 6z" fill="#FFFFFF" stroke="#65B849" strokeWidth="3" strokeLinejoin="round" />
+      <path d="M40 18c8-6 20-8 32-6v46c-12-2-24 0-32 6z" fill="#FFFFFF" stroke="#FF9854" strokeWidth="3" strokeLinejoin="round" />
+      <path d="M16 26c6-1 12 0 17 2M16 34c6-1 12 0 17 2M16 42c6-1 12 0 17 2" stroke="#A3DA86" strokeWidth="2.6" strokeLinecap="round" />
+      <text x="50" y="46" fontSize="20" fontWeight="900" fill="#FF9854" fontFamily="Nunito, sans-serif">А</text>
+      <circle cx="62" cy="26" r="4" fill="#FFD43B" />
+      <path d="M40 18v46" stroke="#D9C6A2" strokeWidth="2" />
+    </svg>
+  );
+}
+
+/** Сапожки и деревце: прогулка */
+export function WalkIcon({ className, style }: P) {
+  return (
+    <svg {...svgProps} viewBox="0 0 80 70" className={className} style={style}>
+      <circle cx="58" cy="22" r="16" fill="#65B849" />
+      <circle cx="68" cy="30" r="9" fill="#52AA36" />
+      <path d="M56 66V34h5v32z" fill="#8D5F3C" />
+      <path d="M12 34h12v18c0 2 2 3 4 3h6c3 0 4 3 4 6v3H12z" fill="#FF9854" />
+      <path d="M28 40h10v12c0 2 2 3 4 3h4c3 0 4 3 4 6v3H28z" fill="#FFD43B" />
+      <path d="M12 38h12M28 44h10" stroke="#fff" strokeWidth="2.4" opacity=".7" />
+      <path d="M4 67h72" stroke="#65B849" strokeWidth="3" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/** Месяц и звёзды: дневной сон */
+export function MoonIcon({ className, style }: P) {
+  return (
+    <svg {...svgProps} viewBox="0 0 80 70" className={className} style={style}>
+      <path d="M46 8a26 26 0 1018 44A22 22 0 0146 8z" fill="#FFD43B" />
+      <circle cx="30" cy="34" r="3" fill="#F2B200" opacity=".6" />
+      <circle cx="38" cy="48" r="2" fill="#F2B200" opacity=".6" />
+      <path d="M62 10l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#B18AE8" />
+      <path d="M70 34l1.5 3.5 3.5 1.5-3.5 1.5L70 44l-1.5-3.5L65 39l3.5-1.5z" fill="#65C7F7" />
+      <text x="54" y="64" fontSize="13" fontWeight="900" fill="#8457CF" fontFamily="Nunito, sans-serif">z z</text>
+    </svg>
+  );
+}
+
+/** Мячик и кубик: игры и кружки */
+export function ToysIcon({ className, style }: P) {
+  return (
+    <svg {...svgProps} viewBox="0 0 80 70" className={className} style={style}>
+      <rect x="40" y="28" width="32" height="32" rx="6" fill="#B18AE8" transform="rotate(8 56 44)" />
+      <text x="49" y="53" fontSize="20" fontWeight="900" fill="#fff" fontFamily="Nunito, sans-serif" transform="rotate(8 56 44)">5</text>
+      <circle cx="26" cy="42" r="20" fill="#F2654A" />
+      <path d="M6 42h40M26 22c-8 6-8 34 0 40M26 22c8 6 8 34 0 40" stroke="#FFF8E7" strokeWidth="3" fill="none" />
+      <path d="M54 6l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6L45 13l6-1z" fill="#FFD43B" />
+    </svg>
+  );
+}
+
+/** Домик с сердечком: уход домой */
+export function HomeIcon({ className, style }: P) {
+  return (
+    <svg {...svgProps} viewBox="0 0 80 70" className={className} style={style}>
+      <path d="M10 34L40 8l30 26" fill="#F2654A" />
+      <path d="M8 36L40 8l32 28" stroke="#C8402B" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <path d="M16 34h48v30H16z" fill="#FFEDC4" />
+      <path d="M34 64V48a6 6 0 0112 0v16z" fill="#8D5F3C" />
+      <path d="M26 42c0-3 4-4 5-1 1-3 5-2 5 1 0 3-5 6-5 6s-5-3-5-6z" fill="#F2654A" />
+      <rect x="48" y="40" width="10" height="10" rx="2" fill="#65C7F7" />
+      <path d="M6 66h68" stroke="#65B849" strokeWidth="4" strokeLinecap="round" />
+    </svg>
+  );
+}

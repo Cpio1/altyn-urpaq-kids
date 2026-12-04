@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLang } from "@/lib/i18n";
 import { sectionIds, site, type SectionId } from "@/config/site";
 import { Leaf, Mushroom, RoundTree, Sun, Flower, Hedgehog } from "./decor/Forest";
 import { PhoneIcon, WhatsAppIcon } from "./decor/Icons";
+import { EnrollButton } from "./Enroll";
 
 function Logo() {
   return (
@@ -45,9 +46,46 @@ export function LangSwitch({ className = "" }: { className?: string }) {
   );
 }
 
+// useLayoutEffect только в браузере (при статической сборке — обычный useEffect)
+const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
 export function Header() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const [open, setOpen] = useState(false);
+  /*
+   * Меню в строку показывается, только если оно целиком помещается в шапку
+   * (зависит от ширины экрана и языка — казахские названия длиннее).
+   * Иначе — бургер. Так пункты никогда не накладываются и не выходят за экран.
+   */
+  const [fits, setFits] = useState(false);
+  const barRef = useRef<HTMLDivElement>(null);
+  const logoRef = useRef<HTMLAnchorElement>(null);
+  const measureRef = useRef<HTMLDivElement>(null);
+  const rightRef = useRef<HTMLDivElement>(null);
+
+  useIsoLayoutEffect(() => {
+    const check = () => {
+      const bar = barRef.current;
+      const logo = logoRef.current;
+      const meas = measureRef.current;
+      const right = rightRef.current;
+      if (!bar || !logo || !meas || !right) return;
+      const cs = getComputedStyle(bar);
+      const inner = bar.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      const langW = 92; // переключатель языка
+      // полная ширина логотипа (сам текст может быть обрезан многоточием)
+      const logoW = (logo.firstElementChild as HTMLElement).offsetWidth + 8 + (logo.lastElementChild as HTMLElement).scrollWidth;
+      const need = logoW + meas.scrollWidth + langW + 3 * 12 + 8;
+      const ok = window.innerWidth >= 1024 && need <= inner;
+      setFits(ok);
+      if (ok) setOpen(false);
+    };
+    check();
+    const ro = new ResizeObserver(check);
+    if (barRef.current) ro.observe(barRef.current);
+    document.fonts?.ready.then(check).catch(() => {});
+    return () => ro.disconnect();
+  }, [lang]);
   const [active, setActive] = useState<SectionId | null>(null);
   const [scrolled, setScrolled] = useState(false);
 
@@ -81,13 +119,10 @@ export function Header() {
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    const onResize = () => window.innerWidth >= 1024 && setOpen(false);
     window.addEventListener("keydown", onKey);
-    window.addEventListener("resize", onResize);
     return () => {
       document.body.style.overflow = prev;
       window.removeEventListener("keydown", onKey);
-      window.removeEventListener("resize", onResize);
     };
   }, [open]);
 
@@ -105,8 +140,16 @@ export function Header() {
           scrolled || open ? "bg-cream/95 shadow-[0_6px_24px_-14px_rgba(47,90,42,.45)] backdrop-blur-md" : "bg-cream/70 backdrop-blur-sm"
         }`}
       >
-        <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-3 px-4 lg:px-8">
-          <a href="#top" onClick={goHome} aria-label={t.ui.toHome} className="group flex min-w-0 items-center gap-2">
+        <div ref={barRef} className="relative mx-auto flex w-full max-w-[1520px] items-center justify-between gap-3 px-4 lg:px-8">
+          {/* невидимая копия меню — только для измерения ширины */}
+          <div ref={measureRef} aria-hidden className="pointer-events-none invisible absolute top-0 left-0 flex w-max gap-0.5">
+            {sectionIds.map((id) => (
+              <span key={id} className="rounded-full px-2.5 py-1.5 text-[14.5px] font-bold whitespace-nowrap">
+                {t.nav[id]}
+              </span>
+            ))}
+          </div>
+          <a ref={logoRef} href="#top" onClick={goHome} aria-label={t.ui.toHome} className="group flex min-w-0 items-center gap-2">
             <span className="transition-transform duration-500 ease-[cubic-bezier(.34,1.56,.64,1)] group-hover:-rotate-12 group-hover:scale-110">
               <Logo />
             </span>
@@ -115,12 +158,12 @@ export function Header() {
             </span>
           </a>
 
-          <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
+          <nav aria-label="Main" className={`${fits ? "flex" : "hidden"} items-center gap-0.5`}>
             {sectionIds.map((id) => (
               <a
                 key={id}
                 href={`#${id}`}
-                className={`group relative rounded-full px-3 py-1.5 text-[15px] font-bold transition-colors xl:px-3.5 ${
+                className={`group relative rounded-full px-2.5 py-1.5 text-[14.5px] font-bold whitespace-nowrap transition-colors ${
                   active === id ? "text-forest" : "text-forest/70 hover:text-forest"
                 }`}
               >
@@ -135,7 +178,7 @@ export function Header() {
             ))}
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div ref={rightRef} className="flex shrink-0 items-center gap-2">
             <LangSwitch className="hidden sm:flex" />
             <button
               type="button"
@@ -143,7 +186,7 @@ export function Header() {
               aria-expanded={open}
               aria-controls="mobile-menu"
               aria-label={open ? t.ui.closeMenu : t.ui.openMenu}
-              className="burger btn-bouncy blob-b relative flex h-11 w-11 flex-col items-center justify-center gap-[5px] bg-sun lg:hidden"
+              className={`burger btn-bouncy blob-b relative ${fits ? "hidden" : "flex"} h-11 w-11 flex-col items-center justify-center gap-[5px] bg-sun`}
             >
               <span className="block h-[3px] w-5 rounded-full bg-forest" style={{ transform: open ? "translateY(8px) rotate(45deg)" : "none" }} />
               <span className="block h-[3px] rounded-full bg-forest" style={{ width: open ? 0 : 14, opacity: open ? 0 : 1 }} />
@@ -159,7 +202,7 @@ export function Header() {
       {/* Мобильное меню */}
       <div
         id="mobile-menu"
-        className={`menu-panel fixed inset-x-0 top-0 z-10 h-[100dvh] overflow-y-auto bg-cream pt-[calc(var(--header-h)+16px)] lg:hidden ${open ? "open" : "pointer-events-none"}`}
+        className={`menu-panel fixed inset-x-0 top-0 z-10 h-[100dvh] overflow-y-auto bg-cream pt-[calc(var(--header-h)+16px)] ${fits ? "hidden" : ""} ${open ? "open" : "pointer-events-none"}`}
         aria-hidden={!open}
         inert={!open}
       >
@@ -172,17 +215,20 @@ export function Header() {
           <Flower className="sway-alt absolute bottom-6 left-24 h-10 w-8" color="#FFD43B" center="#FF9854" />
           <Hedgehog className="hop absolute bottom-6 left-5 h-10 w-14" />
         </div>
-        <nav aria-label="Mobile" className="relative px-6 pb-44">
-          <ul className="flex flex-col gap-2">
+        <nav aria-label="Mobile" className="relative mx-auto max-w-3xl px-6 pb-44">
+          <div className="menu-item mb-4" style={{ transitionDelay: open ? "80ms" : "0ms" }}>
+            <EnrollButton onClick={() => setOpen(false)} className="h-13 w-full text-base sm:w-auto" />
+          </div>
+          <ul className="grid gap-1.5 sm:grid-cols-2 sm:gap-x-6">
             {sectionIds.map((id, i) => {
-              const colors = ["bg-moss", "bg-sun/70", "bg-peach/60", "bg-sky", "bg-lilac", "bg-rose", "bg-moss"];
-              const shapes = ["blob-a", "blob-b", "blob-c", "blob-d", "blob-e", "blob-f", "pebble"];
+              const colors = ["bg-moss", "bg-sun/70", "bg-peach/60", "bg-sky", "bg-lilac", "bg-rose", "bg-moss", "bg-sun/70", "bg-peach/60"];
+              const shapes = ["blob-a", "blob-b", "blob-c", "blob-d", "blob-e", "blob-f", "pebble", "blob-a", "blob-c"];
               return (
-                <li key={id} className="menu-item" style={{ transitionDelay: open ? `${120 + i * 55}ms` : "0ms" }}>
+                <li key={id} className="menu-item" style={{ transitionDelay: open ? `${120 + i * 45}ms` : "0ms" }}>
                   <a
                     href={`#${id}`}
                     onClick={() => setOpen(false)}
-                    className={`flex items-center gap-3 rounded-full py-2.5 pr-4 text-xl font-extrabold text-forest ${active === id ? "translate-x-1" : ""}`}
+                    className={`flex items-center gap-3 rounded-full py-1.5 pr-4 text-lg leading-tight font-extrabold text-forest sm:text-xl ${active === id ? "translate-x-1" : ""}`}
                   >
                     <span className={`${shapes[i]} ${colors[i]} flex h-10 w-10 shrink-0 items-center justify-center`}>
                       <Leaf className="h-5 w-4" color="#479A2E" />
@@ -193,13 +239,13 @@ export function Header() {
               );
             })}
           </ul>
-          <div className="menu-item mt-6 flex flex-wrap items-center gap-3" style={{ transitionDelay: open ? "560ms" : "0ms" }}>
+          <div className="menu-item mt-6 flex flex-wrap items-center gap-3" style={{ transitionDelay: open ? "640ms" : "0ms" }}>
             <LangSwitch className="sm:hidden" />
             <a href={site.whatsapp} target="_blank" rel="noopener noreferrer" className="btn-bouncy blob-d flex h-11 items-center gap-2 bg-leaf-dark px-4 font-extrabold text-white hover:bg-leaf-deep">
               <WhatsAppIcon className="h-5 w-5" /> WhatsApp
             </a>
           </div>
-          <ul className="menu-item mt-4 flex flex-col gap-2" style={{ transitionDelay: open ? "620ms" : "0ms" }}>
+          <ul className="menu-item mt-4 flex flex-col gap-2" style={{ transitionDelay: open ? "700ms" : "0ms" }}>
             {[site.phone, site.phone2].map((p, i) => (
               <li key={p.href}>
                 <a href={p.href} className={`btn-bouncy ${i ? "blob-c bg-sky" : "blob-b bg-peach"} inline-flex h-11 items-center gap-2 px-4 font-extrabold whitespace-nowrap text-cocoa`}>

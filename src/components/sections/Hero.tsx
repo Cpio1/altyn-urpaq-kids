@@ -6,6 +6,7 @@ import { Sky } from "../Sky";
 import { Bunny, Butterfly, Flower, Grass, Leaf, Mushroom, PineTree, RoundTree, Sun, Tulip, Ladybug, Bird, Sprout } from "../decor/Forest";
 import { ClockIcon, PhoneIcon, WhatsAppIcon } from "../decor/Icons";
 import { HeroMedia } from "./HeroMedia";
+import { EnrollButton } from "../Enroll";
 import { Reveal } from "../Reveal";
 
 const letterColors = ["#2F5A2A", "#479A2E", "#EE7A35", "#C98A1A", "#479A2E"];
@@ -111,6 +112,7 @@ export function Hero() {
             </div>
 
             <div className="mt-4 flex flex-wrap items-center justify-center gap-3 lg:mt-[2.6vh] lg:justify-start">
+              <EnrollButton className="h-13 w-full text-base sm:w-auto lg:h-14 lg:text-lg" />
               <a
                 href={site.whatsapp}
                 target="_blank"

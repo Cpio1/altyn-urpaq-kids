@@ -6,6 +6,7 @@ import { Reveal } from "../Reveal";
 import { SectionTitle } from "../SectionTitle";
 import { Sky } from "../Sky";
 import { Fox, RoundTree, PineTree, Flower, Mushroom, Leaf, Grass, Bunny } from "../decor/Forest";
+import { EnrollButton } from "../Enroll";
 import { ClockIcon, InstagramIcon, PhoneIcon, PinIcon, RouteIcon, WhatsAppIcon } from "../decor/Icons";
 
 /** Иллюстрированная заглушка карты (без выдуманных координат). */
@@ -98,6 +99,7 @@ export function Contacts() {
           </ul>
 
           <Reveal variant="up" delay={200} className="mt-5 flex flex-wrap items-center justify-center gap-3 lg:mt-[3vh] lg:justify-start">
+            <EnrollButton className="h-14 w-full text-base sm:w-auto" />
             {/* Креативная кнопка WhatsApp — «облачко-сообщение» */}
             <a
               href={site.whatsapp}

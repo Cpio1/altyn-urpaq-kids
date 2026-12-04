@@ -339,3 +339,17 @@ video {
 .hero-letter:hover {
   transform: translateY(-8px) scale(1.12, 0.94);
 }
+
+/* Модальные окна: на телефоне выезжают снизу, на десктопе «выпрыгивают» */
+.modal-pop { animation: modal-up 0.5s var(--ease-bounce); }
+@keyframes modal-up {
+  from { opacity: 0; transform: translateY(40px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+@media (min-width: 640px) {
+  .modal-pop { animation-name: modal-pop; }
+  @keyframes modal-pop {
+    from { opacity: 0; transform: scale(0.9) rotate(-1deg); }
+    to { opacity: 1; transform: none; }
+  }
+}
