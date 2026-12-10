@@ -1,20 +1,12 @@
 "use client";
 
-import { documents, type DocProvider } from "@/config/site";
+import { documentsUrl } from "@/config/site";
 import { useLang } from "@/lib/i18n";
 import { Reveal } from "../Reveal";
 import { SectionTitle } from "../SectionTitle";
 import { Sky, Wave } from "../Sky";
-import { FileIcon, FolderIcon, Owl, Leaf, Mushroom, Sprout, Grass } from "../decor/Forest";
+import { FileIcon, FolderIcon, Owl, Leaf, Flower, Mushroom, Sprout } from "../decor/Forest";
 import { ExternalIcon } from "../decor/Icons";
-
-const folderColors = ["#FFD43B", "#65B849", "#FF9854", "#65C7F7", "#B18AE8"];
-const providerDot: Record<DocProvider, string> = {
-  google: "#3E9A48",
-  mailru: "#2D7FF9",
-  yandex: "#F5B400",
-  other: "#8D5F3C",
-};
 
 /** Пенёк с папками — иллюстрация раздела. */
 function StumpScene({ className }: { className?: string }) {
@@ -38,9 +30,50 @@ function StumpScene({ className }: { className?: string }) {
   );
 }
 
+/** Большая «лесная» кнопка-папка: асимметричная форма, листочки и цветочки разлетаются при наведении. */
+function DocsButton({ label }: { label: string }) {
+  const fly = "transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)]";
+  return (
+    <a
+      href={documentsUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="group relative inline-flex max-w-full outline-none"
+    >
+      {/* декор вокруг кнопки: обёртка двигается при наведении, сам листок покачивается */}
+      <span aria-hidden className={`${fly} absolute -top-3 -left-2 w-6 group-hover:-translate-x-1.5 group-hover:-translate-y-2 group-hover:-rotate-12`}>
+        <Leaf className="sway w-full" color="#65B849" />
+      </span>
+      <span aria-hidden className={`${fly} absolute -right-1 -bottom-3 z-10 w-5 group-hover:translate-x-1.5 group-hover:translate-y-1.5`}>
+        <Leaf className="sway-alt w-full -scale-x-100" color="#B18AE8" />
+      </span>
+      <span aria-hidden className={`${fly} absolute -top-6 right-8 w-6 rotate-12 group-hover:-translate-y-2 group-hover:rotate-[30deg]`}>
+        <Flower className="w-full" color="#FF7FA8" />
+      </span>
+      <span aria-hidden className={`${fly} absolute -bottom-5 left-12 z-10 w-5 -rotate-12 group-hover:translate-y-1.5 group-hover:-rotate-[28deg]`}>
+        <Flower className="w-full" color="#65C7F7" />
+      </span>
+
+      <span
+        className="org-sm-2 relative flex items-center gap-3 bg-gradient-to-br from-[#FFD43B] via-[#FFB347] to-[#FF9854] py-3 pr-5 pl-3 shadow-[0_16px_30px_-16px_rgba(214,110,30,.75)] ring-4 ring-white/80 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:-translate-y-1 group-hover:-rotate-1 group-hover:scale-[1.04] group-hover:shadow-[0_22px_36px_-16px_rgba(214,110,30,.85)] group-focus-visible:ring-forest group-active:translate-y-0.5 group-active:scale-[1.02] sm:gap-4 sm:py-3.5 sm:pr-6"
+      >
+        <span className="blob-a flex h-14 w-14 shrink-0 items-center justify-center bg-white shadow-inner sm:h-16 sm:w-16">
+          <FolderIcon
+            className="w-10 transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:-translate-y-0.5 group-hover:-rotate-[10deg] group-hover:scale-110 sm:w-11"
+            color="#65B849"
+          />
+        </span>
+        <span className="min-w-0 text-left text-lg leading-tight font-black text-forest sm:text-xl">{label}</span>
+        <span className="blob-c flex h-8 w-8 shrink-0 items-center justify-center bg-white/70 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:rotate-12">
+          <ExternalIcon className="h-4 w-4 text-forest" />
+        </span>
+      </span>
+    </a>
+  );
+}
+
 export function Documents() {
-  const { t, lang } = useLang();
-  const hasDocs = documents.length > 0;
+  const { t } = useLang();
 
   return (
     <section id="documents" aria-labelledby="documents-title" className="section bg-[#EEE4FC] py-14 lg:py-[6vh]">
@@ -52,58 +85,16 @@ export function Documents() {
       />
       <div aria-hidden className="bg-leaves pointer-events-none absolute inset-0 -z-10" />
       <div aria-hidden className="blob-d morph absolute -top-16 right-[30%] -z-10 h-56 w-56 bg-lilac/70" />
-      <div className="mx-auto grid w-full max-w-6xl items-center gap-6 px-4 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14 lg:px-8">
-        <Reveal variant="left" className="order-2 mx-auto w-full max-w-[180px] sm:max-w-[240px] lg:order-1 lg:max-w-[340px]">
+      <div className="mx-auto grid w-full max-w-6xl items-center gap-8 px-4 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14 lg:px-8">
+        <Reveal variant="left" className="order-2 mx-auto w-full max-w-[170px] sm:max-w-[230px] lg:order-1 lg:max-w-[320px]">
           <StumpScene className="aspect-[1.2] w-full" />
         </Reveal>
 
-        <div className="order-1 lg:order-2">
-          <SectionTitle id="documents-title" title={t.documents.title} lead={t.documents.lead} align="responsive" accent="#B18AE8" />
-
-          {hasDocs ? (
-            <ul className="mt-6 flex flex-wrap justify-center gap-3 lg:justify-start">
-              {documents.map((d, i) => (
-                <Reveal as="li" key={d.url} variant="pop" delay={i * 70}>
-                  <a
-                    href={d.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`wiggle-on-hover btn-bouncy flex items-center gap-3 bg-white py-2.5 pr-4 pl-2.5 shadow-[0_12px_24px_-18px_rgba(91,62,42,.7)] ${i % 3 === 0 ? "org-sm-1" : i % 3 === 1 ? "org-sm-2" : "org-sm-3"}`}
-                  >
-                    <FolderIcon className="wiggle-target w-12 shrink-0" color={folderColors[i % folderColors.length]} />
-                    <span className="min-w-0 text-left">
-                      <span className="block font-extrabold text-forest">{d.title[lang]}</span>
-                      <span className="flex items-center gap-1.5 text-xs font-bold text-cocoa/60">
-                        <span className="h-2 w-2 rounded-full" style={{ background: providerDot[d.provider] }} />
-                        {t.documents.providers[d.provider]}
-                      </span>
-                    </span>
-                    <ExternalIcon className="h-4 w-4 shrink-0 text-leaf-dark" />
-                  </a>
-                </Reveal>
-              ))}
-            </ul>
-          ) : (
-            <Reveal variant="up" className="relative mx-auto mt-6 max-w-xl lg:mx-0">
-              {/* «ярлычок» папки над карточкой */}
-              <span aria-hidden className="org-sm-2 absolute -top-4 left-10 h-8 w-28 bg-lilac" />
-              <div className="stitch org-2 relative bg-white/90 px-7 py-6 text-center shadow-[0_18px_36px_-26px_rgba(91,62,42,.7)] [--stitch:rgba(177,138,232,.5)] lg:px-9 lg:text-left">
-                <Leaf className="sway absolute -top-3 right-12 w-6" color="#B18AE8" />
-                <FileIcon className="bob absolute -top-6 -right-3 w-9 rotate-12" color="#FF9854" />
-                <p className="text-lg font-black text-forest">{t.documents.emptyTitle}</p>
-                <p className="mt-1.5 text-sm leading-relaxed font-semibold text-cocoa/75">{t.documents.emptyText}</p>
-                <div className="mt-4 flex flex-wrap justify-center gap-2 lg:justify-start" aria-hidden>
-                  {(["google", "mailru", "other"] as const).map((p, i) => (
-                    <span key={p} className={`${i === 0 ? "blob-a" : i === 1 ? "blob-c" : "blob-e"} inline-flex items-center gap-1.5 bg-lilac/60 px-3 py-1 text-xs font-extrabold text-cocoa/70`}>
-                      <FolderIcon className="w-4" color={folderColors[i]} />
-                      {t.documents.providers[p]}
-                    </span>
-                  ))}
-                </div>
-              </div>
-              <Grass className="absolute -bottom-3 left-6 w-12" />
-            </Reveal>
-          )}
+        <div className="order-1 flex flex-col items-center lg:order-2 lg:items-start">
+          <SectionTitle id="documents-title" title={t.documents.title} align="responsive" accent="#B18AE8" />
+          <Reveal variant="pop" className="mt-9 px-3">
+            <DocsButton label={t.documents.button} />
+          </Reveal>
         </div>
       </div>
       <Wave color="#FFEEF0" />

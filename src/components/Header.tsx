@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ComponentType } from "react";
 import { useLang } from "@/lib/i18n";
 import { sectionIds, site, type SectionId } from "@/config/site";
-import { Leaf, Mushroom, RoundTree, Sun, Flower, Hedgehog } from "./decor/Forest";
-import { PhoneIcon, WhatsAppIcon } from "./decor/Icons";
-import { EnrollButton } from "./Enroll";
+import { Leaf, Flower, Cloud, Tulip, RoundTree, Chick, Porridge, Sun, ArtIcon, FolderIcon, Mushroom } from "./decor/Forest";
+import { CloseIcon, InstagramIcon, PhoneIcon, PinIcon, WhatsAppIcon } from "./decor/Icons";
+import { EnrollButton, openEnroll } from "./Enroll";
+import { useScrollLock } from "./Modal";
 
 function Logo() {
   return (
@@ -46,48 +47,71 @@ export function LangSwitch({ className = "" }: { className?: string }) {
   );
 }
 
-// useLayoutEffect только в браузере (при статической сборке — обычный useEffect)
-const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+/* ---------- маленькие иконки разделов ---------- */
+function CameraIcon({ className }: { className?: string }) {
+  return (
+    <svg aria-hidden viewBox="0 0 40 34" className={className}>
+      <rect x="2" y="8" width="36" height="24" rx="8" fill="#65C7F7" />
+      <path d="M12 8l3-5h10l3 5z" fill="#35AAE6" />
+      <circle cx="20" cy="20" r="8" fill="#fff" />
+      <circle cx="20" cy="20" r="4.6" fill="#2F5A2A" />
+      <circle cx="18.4" cy="18.4" r="1.4" fill="#fff" />
+      <circle cx="32" cy="13" r="2" fill="#FFD43B" />
+    </svg>
+  );
+}
+function HeartIcon({ className }: { className?: string }) {
+  return (
+    <svg aria-hidden viewBox="0 0 24 22" className={className}>
+      <path d="M12 21s-9-5.6-9-12A5 5 0 0112 6a5 5 0 019 3c0 6.4-9 12-9 12z" fill="#F2654A" />
+      <ellipse cx="7.5" cy="8" rx="1.8" ry="1.2" fill="#fff" opacity=".5" transform="rotate(-30 7.5 8)" />
+    </svg>
+  );
+}
+const PinBadge = ({ className }: { className?: string }) => (
+  <span className={`flex items-center justify-center text-peach-dark ${className}`}>
+    <PinIcon className="h-full w-full" />
+  </span>
+);
+
+const NAV_ICON: Record<SectionId, ComponentType<{ className?: string }>> = {
+  about: RoundTree,
+  groups: Chick,
+  nutrition: Porridge,
+  day: Sun,
+  clubs: ArtIcon,
+  gallery: CameraIcon,
+  documents: FolderIcon,
+  reviews: HeartIcon,
+  contacts: PinBadge,
+};
+const NAV_BG = ["bg-moss", "bg-sun/80", "bg-peach/60", "bg-sky", "bg-lilac", "bg-[#C9EDB4]", "bg-[#E7DAFB]", "bg-rose", "bg-sun/60"];
+const NAV_SHAPE = ["blob-a", "blob-c", "blob-e", "blob-b", "blob-f", "blob-d", "pebble", "blob-a", "blob-c"];
+const ACTIVE_BG = ["bg-moss/70", "bg-sun/50", "bg-peach/35", "bg-sky/70", "bg-lilac/70", "bg-[#C9EDB4]", "bg-[#E7DAFB]", "bg-rose/60", "bg-sun/45"];
+
+/** Анимированная иконка бургера: три «веточки» складываются в крестик. */
+function BurgerIcon({ open }: { open: boolean }) {
+  return (
+    <span aria-hidden className="burger relative flex h-5 w-5 flex-col items-center justify-center gap-[4px]">
+      <span className="block h-[3px] w-5 rounded-full bg-forest" style={{ transform: open ? "translateY(7px) rotate(45deg)" : "none" }} />
+      <span className="block h-[3px] self-start rounded-full bg-forest" style={{ width: open ? 0 : 13, opacity: open ? 0 : 1 }} />
+      <span className="block h-[3px] w-5 rounded-full bg-forest" style={{ transform: open ? "translateY(-7px) rotate(-45deg)" : "none" }} />
+    </span>
+  );
+}
 
 export function Header() {
-  const { t, lang } = useLang();
+  const { t } = useLang();
   const [open, setOpen] = useState(false);
-  /*
-   * Меню в строку показывается, только если оно целиком помещается в шапку
-   * (зависит от ширины экрана и языка — казахские названия длиннее).
-   * Иначе — бургер. Так пункты никогда не накладываются и не выходят за экран.
-   */
-  const [fits, setFits] = useState(false);
-  const barRef = useRef<HTMLDivElement>(null);
-  const logoRef = useRef<HTMLAnchorElement>(null);
-  const measureRef = useRef<HTMLDivElement>(null);
-  const rightRef = useRef<HTMLDivElement>(null);
-
-  useIsoLayoutEffect(() => {
-    const check = () => {
-      const bar = barRef.current;
-      const logo = logoRef.current;
-      const meas = measureRef.current;
-      const right = rightRef.current;
-      if (!bar || !logo || !meas || !right) return;
-      const cs = getComputedStyle(bar);
-      const inner = bar.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-      const langW = 92; // переключатель языка
-      // полная ширина логотипа (сам текст может быть обрезан многоточием)
-      const logoW = (logo.firstElementChild as HTMLElement).offsetWidth + 8 + (logo.lastElementChild as HTMLElement).scrollWidth;
-      const need = logoW + meas.scrollWidth + langW + 3 * 12 + 8;
-      const ok = window.innerWidth >= 1024 && need <= inner;
-      setFits(ok);
-      if (ok) setOpen(false);
-    };
-    check();
-    const ro = new ResizeObserver(check);
-    if (barRef.current) ro.observe(barRef.current);
-    document.fonts?.ready.then(check).catch(() => {});
-    return () => ro.disconnect();
-  }, [lang]);
   const [active, setActive] = useState<SectionId | null>(null);
   const [scrolled, setScrolled] = useState(false);
+  const menuBtn = useRef<HTMLButtonElement>(null);
+  const closeBtn = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const pendingTarget = useRef<string | null>(null);
+  const wasOpen = useRef(false);
+
+  useScrollLock(open);
 
   // подсветка текущего раздела
   useEffect(() => {
@@ -113,148 +137,226 @@ export function Header() {
     };
   }, []);
 
-  // блокировка прокрутки и Escape для мобильного меню
+  const close = useCallback(() => setOpen(false), []);
+
+  // открытие: фокус на крестик; закрытие: прокрутка к выбранному разделу и возврат фокуса
+  useEffect(() => {
+    if (open) {
+      wasOpen.current = true;
+      const id = window.setTimeout(() => closeBtn.current?.focus({ preventScroll: true }), 60);
+      return () => window.clearTimeout(id);
+    }
+    if (!wasOpen.current) return;
+    wasOpen.current = false;
+    const target = pendingTarget.current;
+    pendingTarget.current = null;
+    // прокрутку запускаем после снятия блокировки (следующий кадр)
+    requestAnimationFrame(() => {
+      if (target) {
+        const el = document.getElementById(target);
+        // html { scroll-padding-top: var(--header-h) } учитывает высоту шапки
+        el?.scrollIntoView({ behavior: "smooth", block: "start" });
+        history.replaceState(null, "", `#${target}`);
+      }
+      menuBtn.current?.focus({ preventScroll: true });
+    });
+  }, [open]);
+
+  // Escape и удержание фокуса внутри панели
   useEffect(() => {
     if (!open) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    window.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = prev;
-      window.removeEventListener("keydown", onKey);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        close();
+        return;
+      }
+      if (e.key !== "Tab" || !panelRef.current) return;
+      const items = [...panelRef.current.querySelectorAll<HTMLElement>("a[href], button:not([disabled])")].filter((el) => el.offsetParent !== null);
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
     };
-  }, [open]);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, close]);
+
+  const goTo = (e: React.MouseEvent, id: SectionId) => {
+    e.preventDefault();
+    pendingTarget.current = id;
+    close();
+  };
 
   const goHome = (e: React.MouseEvent) => {
     e.preventDefault();
-    setOpen(false);
+    close();
     window.scrollTo({ top: 0, behavior: "smooth" });
-    history.replaceState(null, "", window.location.pathname);
+    history.replaceState(null, "", window.location.pathname + window.location.search);
   };
+
+  const delay = (i: number) => ({ transitionDelay: open ? `${140 + i * 45}ms` : "0ms" });
 
   return (
     <header className="fixed inset-x-0 top-0 z-50">
+      {/* ---------- Шапка ---------- */}
       <div
         className={`relative z-20 flex h-[var(--header-h)] items-center transition-[background-color,box-shadow] duration-500 ${
-          scrolled || open ? "bg-cream/95 shadow-[0_6px_24px_-14px_rgba(47,90,42,.45)] backdrop-blur-md" : "bg-cream/70 backdrop-blur-sm"
+          scrolled ? "bg-cream/95 shadow-[0_6px_24px_-14px_rgba(47,90,42,.45)] backdrop-blur-md" : "bg-cream/70 backdrop-blur-sm"
         }`}
       >
-        <div ref={barRef} className="relative mx-auto flex w-full max-w-[1520px] items-center justify-between gap-3 px-4 lg:px-8">
-          {/* невидимая копия меню — только для измерения ширины */}
-          <div ref={measureRef} aria-hidden className="pointer-events-none invisible absolute top-0 left-0 flex w-max gap-0.5">
-            {sectionIds.map((id) => (
-              <span key={id} className="rounded-full px-2.5 py-1.5 text-[14.5px] font-bold whitespace-nowrap">
-                {t.nav[id]}
-              </span>
-            ))}
-          </div>
-          <a ref={logoRef} href="#top" onClick={goHome} aria-label={t.ui.toHome} className="group flex min-w-0 items-center gap-2">
+        <div className="relative mx-auto flex w-full max-w-7xl items-center justify-between gap-2 px-3 sm:gap-3 sm:px-4 lg:px-8">
+          <a href="#top" onClick={goHome} aria-label={t.ui.toHome} className="group flex min-w-0 items-center gap-2">
             <span className="transition-transform duration-500 ease-[cubic-bezier(.34,1.56,.64,1)] group-hover:-rotate-12 group-hover:scale-110">
               <Logo />
             </span>
-            <span className="truncate text-lg font-black tracking-wide text-forest lg:text-xl">
+            <span className="truncate text-[16px] font-black tracking-wide text-forest min-[400px]:text-[17px] sm:text-lg lg:text-xl">
               ALTYN <span className="text-sun-dark">URPAQ</span>
             </span>
           </a>
 
-          <nav aria-label="Main" className={`${fits ? "flex" : "hidden"} items-center gap-0.5`}>
-            {sectionIds.map((id) => (
-              <a
-                key={id}
-                href={`#${id}`}
-                className={`group relative rounded-full px-2.5 py-1.5 text-[14.5px] font-bold whitespace-nowrap transition-colors ${
-                  active === id ? "text-forest" : "text-forest/70 hover:text-forest"
-                }`}
-              >
-                <span
-                  aria-hidden
-                  className={`blob-a absolute inset-0 -z-10 bg-moss/70 transition-transform duration-500 ease-[cubic-bezier(.34,1.56,.64,1)] ${
-                    active === id ? "scale-100" : "scale-0 group-hover:scale-90"
-                  }`}
-                />
-                {t.nav[id]}
-              </a>
-            ))}
-          </nav>
-
-          <div ref={rightRef} className="flex shrink-0 items-center gap-2">
-            <LangSwitch className="hidden sm:flex" />
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
             <button
               type="button"
-              onClick={() => setOpen((v) => !v)}
-              aria-expanded={open}
-              aria-controls="mobile-menu"
-              aria-label={open ? t.ui.closeMenu : t.ui.openMenu}
-              className={`burger btn-bouncy blob-b relative ${fits ? "hidden" : "flex"} h-11 w-11 flex-col items-center justify-center gap-[5px] bg-sun`}
+              onClick={openEnroll}
+              className="btn-bouncy blob-d inline-flex h-10 items-center gap-1.5 bg-gradient-to-r from-peach to-[#FF7A59] px-2.5 text-[13px] font-black text-white shadow-[0_8px_18px_-10px_rgba(238,122,53,.95)] min-[400px]:px-3 min-[400px]:text-sm sm:px-4"
             >
-              <span className="block h-[3px] w-5 rounded-full bg-forest" style={{ transform: open ? "translateY(8px) rotate(45deg)" : "none" }} />
-              <span className="block h-[3px] rounded-full bg-forest" style={{ width: open ? 0 : 14, opacity: open ? 0 : 1 }} />
-              <span className="block h-[3px] w-5 rounded-full bg-forest" style={{ transform: open ? "translateY(-8px) rotate(-45deg)" : "none" }} />
+              <Leaf className="hidden h-4 w-3.5 shrink-0 min-[400px]:block" color="#FFF8E7" />
+              <span className="max-[359px]:sr-only">{t.ui.enrollShort}</span>
+            </button>
+            <LangSwitch className="hidden sm:flex" />
+            <button
+              ref={menuBtn}
+              type="button"
+              onClick={() => setOpen(true)}
+              aria-expanded={open}
+              aria-controls="site-menu"
+              aria-haspopup="dialog"
+              aria-label={t.ui.openMenu}
+              className="wiggle-on-hover btn-bouncy blob-b relative inline-flex h-10 items-center gap-2 bg-sun px-3 text-sm font-black text-forest shadow-[0_8px_18px_-12px_rgba(201,138,26,.9)] sm:px-4"
+            >
+              <span className="wiggle-target flex">
+                <BurgerIcon open={open} />
+              </span>
+              <span className="hidden sm:inline">{t.ui.menu}</span>
             </button>
           </div>
         </div>
         <svg aria-hidden viewBox="0 0 1440 14" preserveAspectRatio="none" className="absolute inset-x-0 -bottom-[10px] h-[11px] w-full">
-          <path d="M0 0h1440v4c-40 0-60 8-100 8s-60-8-100-8-60 8-100 8-60-8-100-8-60 8-100 8-60-8-100-8-60 8-100 8-60-8-100-8-60 8-100 8-60-8-100-8-60 8-100 8-60-8-100-8-60 8-100 8-60-8-100-8-60 8-100 8S40 4 0 4z" fill={scrolled || open ? "rgba(255,248,231,.95)" : "rgba(255,248,231,.7)"} />
+          <path d="M0 0h1440v4c-40 0-60 8-100 8s-60-8-100-8-60 8-100 8-60-8-100-8-60 8-100 8-60-8-100-8-60 8-100 8-60-8-100-8-60 8-100 8-60-8-100-8-60 8-100 8-60-8-100-8-60 8-100 8-60-8-100-8-60 8-100 8S40 4 0 4z" fill={scrolled ? "rgba(255,248,231,.95)" : "rgba(255,248,231,.7)"} />
         </svg>
       </div>
 
-      {/* Мобильное меню */}
+      {/* ---------- Затемнение страницы ---------- */}
+      <div aria-hidden onClick={close} className={`side-overlay fixed inset-0 z-[55] bg-[#1f2a1a]/40 backdrop-blur-[2px] ${open ? "open" : ""}`} />
+
+      {/* ---------- Боковое меню ---------- */}
       <div
-        id="mobile-menu"
-        className={`menu-panel fixed inset-x-0 top-0 z-10 h-[100dvh] overflow-y-auto bg-cream pt-[calc(var(--header-h)+16px)] ${fits ? "hidden" : ""} ${open ? "open" : "pointer-events-none"}`}
+        id="site-menu"
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={t.ui.menu}
         aria-hidden={!open}
         inert={!open}
+        className={`side-panel fixed top-0 right-0 z-[60] flex h-[100dvh] w-[88vw] max-w-[380px] flex-col sm:w-[360px] lg:w-[370px] ${open ? "open" : ""}`}
       >
-        <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div className="blob-a morph absolute -top-10 -right-16 h-56 w-56 bg-moss/50" />
-          <div className="blob-c morph absolute bottom-24 -left-20 h-48 w-48 bg-sun/30" />
-          <Sun className="absolute top-[calc(var(--header-h)+8px)] right-5 h-14 w-14 opacity-90" />
-          <RoundTree className="sway absolute right-4 bottom-6 h-24 w-20" />
-          <Mushroom className="absolute right-24 bottom-6 h-9 w-9" />
-          <Flower className="sway-alt absolute bottom-6 left-24 h-10 w-8" color="#FFD43B" center="#FF9854" />
-          <Hedgehog className="hop absolute bottom-6 left-5 h-10 w-14" />
+        {/* волнистая органическая левая граница */}
+        <svg aria-hidden viewBox="0 0 40 800" preserveAspectRatio="none" className="absolute top-0 -left-[26px] h-full w-[27px]">
+          <path d="M40 0H22C8 40 30 80 16 130S4 220 20 270 34 360 16 420 2 520 18 570 36 660 18 720 10 780 24 800H40z" fill="#FFF8E7" />
+          <path d="M22 0C8 40 30 80 16 130S4 220 20 270 34 360 16 420 2 520 18 570 36 660 18 720 10 780 24 800" fill="none" stroke="#A3DA86" strokeWidth="3" strokeDasharray="2 9" strokeLinecap="round" />
+        </svg>
+
+        <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-cream">
+          {/* декор */}
+          <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+            <div className="blob-a morph absolute -top-16 -right-14 h-44 w-44 bg-moss/45" />
+            <div className="blob-c morph absolute -bottom-20 -left-10 h-40 w-40 bg-sun/30" />
+            <Cloud className="drift-slow absolute top-[72px] right-6 w-14" color="#B0E2FB" />
+            <Cloud className="drift absolute top-[46%] -right-3 w-10" color="#FFDFAE" />
+          </div>
+
+          {/* верх панели */}
+          <div className="relative flex items-center justify-between gap-3 px-5 pt-3 pb-2">
+            <p className="flex items-center gap-1.5 text-[13px] font-extrabold tracking-wide text-cocoa/60 uppercase">
+              <Leaf className="h-4 w-3.5" color="#65B849" />
+              {t.ui.sections}
+            </p>
+            <button
+              ref={closeBtn}
+              type="button"
+              onClick={close}
+              aria-label={t.ui.closeMenu}
+              className="btn-bouncy blob-b flex h-11 w-11 items-center justify-center bg-white text-forest shadow-md"
+            >
+              <CloseIcon className="h-5 w-5" />
+            </button>
+          </div>
+
+          {/* пункты меню */}
+          <nav aria-label={t.ui.menu} className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-3 [scrollbar-width:thin]">
+            <ul className="flex flex-col gap-0.5">
+              {sectionIds.map((id, i) => {
+                const Icon = NAV_ICON[id];
+                const on = active === id;
+                return (
+                  <li key={id} className="side-item" style={delay(i)}>
+                    <a
+                      href={`#${id}`}
+                      onClick={(e) => goTo(e, id)}
+                      aria-current={on ? "location" : undefined}
+                      className={`group relative flex min-h-11 items-center gap-3 py-1.5 [@media(max-height:740px)]:min-h-10 [@media(max-height:740px)]:py-1 pr-3 pl-2 text-[16px] leading-tight font-extrabold transition-colors ${
+                        on ? `org-sm-1 ${ACTIVE_BG[i]} text-forest` : "rounded-[1.4rem] text-forest/85 hover:bg-white/70 hover:text-forest"
+                      }`}
+                    >
+                      <span className={`${NAV_SHAPE[i]} ${NAV_BG[i]} flex h-9 w-9 shrink-0 items-center justify-center transition-transform duration-500 ease-[cubic-bezier(.34,1.56,.64,1)] group-hover:-rotate-6 group-hover:scale-110`}>
+                        <Icon className="h-6 w-6" />
+                      </span>
+                      <span className="min-w-0 flex-1">{t.nav[id]}</span>
+                      {on && <Flower className="h-5 w-4 shrink-0" color="#FF9854" center="#FFD43B" />}
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+
+          {/* низ панели: запись и связь */}
+          <div className="side-item relative border-t-2 border-dashed border-moss/60 px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]" style={delay(sectionIds.length)}>
+            <EnrollButton onClick={close} className="h-12 w-full text-[15px]" />
+            <p className="mt-3 mb-1.5 text-[12px] font-extrabold tracking-wide text-cocoa/55 uppercase [@media(max-height:740px)]:sr-only">{t.ui.contactUs}</p>
+            <div className="[@media(max-height:740px)]:mt-2.5" />
+            <div className="flex flex-wrap items-center gap-2">
+              <a href={site.whatsapp} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className="btn-bouncy blob-d inline-flex h-10 items-center gap-1.5 bg-leaf-dark px-3.5 text-sm font-extrabold text-white hover:bg-leaf-deep">
+                <WhatsAppIcon className="h-5 w-5" /> <span className="[@media(max-height:740px)]:hidden">WhatsApp</span>
+              </a>
+              <a href={site.phone.href} aria-label={site.phone.display} className="btn-bouncy blob-b inline-flex h-10 items-center gap-1.5 bg-peach px-3 text-sm font-extrabold whitespace-nowrap text-cocoa">
+                <PhoneIcon className="h-4 w-4" /> <span className="[@media(max-height:740px)]:hidden">{site.phone.display}</span>
+              </a>
+              <a href={site.phone2.href} aria-label={site.phone2.display} className="btn-bouncy blob-c inline-flex h-10 items-center gap-1.5 bg-sky px-3 text-sm font-extrabold whitespace-nowrap text-cocoa">
+                <PhoneIcon className="h-4 w-4" /> <span className="[@media(max-height:740px)]:hidden">{site.phone2.display}</span>
+              </a>
+              <a
+                href={site.instagram.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Instagram @${site.instagram.handle}`}
+                className="btn-bouncy blob-e flex h-10 w-10 items-center justify-center bg-gradient-to-tr from-[#F58529] via-[#DD2A7B] to-[#8134AF] text-white"
+              >
+                <InstagramIcon className="h-5 w-5" />
+              </a>
+              <LangSwitch className="sm:hidden" />
+            </div>
+            <Tulip className="sway pointer-events-none absolute -top-5 right-16 w-4" color="#FF9854" />
+            <Mushroom className="pointer-events-none absolute -top-4 right-6 w-6" />
+          </div>
         </div>
-        <nav aria-label="Mobile" className="relative mx-auto max-w-3xl px-6 pb-44">
-          <div className="menu-item mb-4" style={{ transitionDelay: open ? "80ms" : "0ms" }}>
-            <EnrollButton onClick={() => setOpen(false)} className="h-13 w-full text-base sm:w-auto" />
-          </div>
-          <ul className="grid gap-1.5 sm:grid-cols-2 sm:gap-x-6">
-            {sectionIds.map((id, i) => {
-              const colors = ["bg-moss", "bg-sun/70", "bg-peach/60", "bg-sky", "bg-lilac", "bg-rose", "bg-moss", "bg-sun/70", "bg-peach/60"];
-              const shapes = ["blob-a", "blob-b", "blob-c", "blob-d", "blob-e", "blob-f", "pebble", "blob-a", "blob-c"];
-              return (
-                <li key={id} className="menu-item" style={{ transitionDelay: open ? `${120 + i * 45}ms` : "0ms" }}>
-                  <a
-                    href={`#${id}`}
-                    onClick={() => setOpen(false)}
-                    className={`flex items-center gap-3 rounded-full py-1.5 pr-4 text-lg leading-tight font-extrabold text-forest sm:text-xl ${active === id ? "translate-x-1" : ""}`}
-                  >
-                    <span className={`${shapes[i]} ${colors[i]} flex h-10 w-10 shrink-0 items-center justify-center`}>
-                      <Leaf className="h-5 w-4" color="#479A2E" />
-                    </span>
-                    {t.nav[id]}
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
-          <div className="menu-item mt-6 flex flex-wrap items-center gap-3" style={{ transitionDelay: open ? "640ms" : "0ms" }}>
-            <LangSwitch className="sm:hidden" />
-            <a href={site.whatsapp} target="_blank" rel="noopener noreferrer" className="btn-bouncy blob-d flex h-11 items-center gap-2 bg-leaf-dark px-4 font-extrabold text-white hover:bg-leaf-deep">
-              <WhatsAppIcon className="h-5 w-5" /> WhatsApp
-            </a>
-          </div>
-          <ul className="menu-item mt-4 flex flex-col gap-2" style={{ transitionDelay: open ? "700ms" : "0ms" }}>
-            {[site.phone, site.phone2].map((p, i) => (
-              <li key={p.href}>
-                <a href={p.href} className={`btn-bouncy ${i ? "blob-c bg-sky" : "blob-b bg-peach"} inline-flex h-11 items-center gap-2 px-4 font-extrabold whitespace-nowrap text-cocoa`}>
-                  <PhoneIcon className="h-5 w-5" /> {p.display}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
       </div>
     </header>
   );

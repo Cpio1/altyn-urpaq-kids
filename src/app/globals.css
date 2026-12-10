@@ -250,19 +250,30 @@ video {
 .reveal-right { transform: translateX(30px); }
 .reveal.is-shown { opacity: 1; transform: none; }
 
-/* Меню */
-.menu-panel {
-  transform-origin: top right;
-  transition: clip-path 0.55s var(--ease-soft), opacity 0.3s;
-  clip-path: circle(0% at calc(100% - 36px) 30px);
-}
-.menu-panel.open { clip-path: circle(150% at calc(100% - 36px) 30px); }
-.menu-item {
+/* Боковое меню: выезжает справа, пункты появляются по очереди */
+.side-overlay {
   opacity: 0;
-  transform: translateY(14px) scale(0.96);
-  transition: opacity 0.4s var(--ease-soft), transform 0.5s var(--ease-bounce);
+  pointer-events: none;
+  transition: opacity 0.4s var(--ease-soft);
 }
-.menu-panel.open .menu-item { opacity: 1; transform: none; }
+.side-overlay.open { opacity: 1; pointer-events: auto; }
+.side-panel {
+  transform: translateX(calc(100% + 30px));
+  transition: transform 0.55s var(--ease-soft), visibility 0s linear 0.55s;
+  visibility: hidden;
+  filter: drop-shadow(-12px 0 24px rgba(47, 90, 42, 0.18));
+}
+.side-panel.open {
+  transform: none;
+  visibility: visible;
+  transition: transform 0.6s var(--ease-bounce), visibility 0s;
+}
+.side-item {
+  opacity: 0;
+  transform: translateX(26px);
+  transition: opacity 0.35s var(--ease-soft), transform 0.5s var(--ease-bounce);
+}
+.side-panel.open .side-item { opacity: 1; transform: none; }
 
 .burger span {
   transition: transform 0.45s var(--ease-bounce), opacity 0.2s, width 0.3s var(--ease-soft);

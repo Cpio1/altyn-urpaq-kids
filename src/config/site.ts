@@ -125,19 +125,9 @@ export const tourVideo = {
 
 /* ---------------------------------------------------------------
  * ДОКУМЕНТЫ
- * Добавьте ссылки на Google Drive, Облако Mail.ru и т.д.
- *   {
- *     title: { ru: "Устав", kz: "Жарғы" },
- *     url: "https://drive.google.com/...",
- *     provider: "google",          // "google" | "mailru" | "yandex" | "other"
- *   },
- * Пока массив пустой — раздел показывает аккуратную заглушку
- * без неработающих кнопок.
+ * Ссылка на облачную папку с документами садика (открывается в новой вкладке).
  * ------------------------------------------------------------- */
-export type DocProvider = "google" | "mailru" | "yandex" | "other";
-export type DocumentLink = { title: Localized; url: string; provider: DocProvider };
-
-export const documents: DocumentLink[] = [];
+export const documentsUrl = "https://cloud.mail.ru/public/KgZj/Sb6FUMb1P";
 
 /* ---------------------------------------------------------------
  * КАРТА 2GIS
