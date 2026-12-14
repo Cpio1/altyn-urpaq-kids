@@ -298,6 +298,13 @@ video {
   to { opacity: 1; transform: none; }
 }
 
+/* Слайд-шоу помещений: полоска-таймер до следующего фото */
+.slide-timer { transform-origin: left; animation: slide-timer var(--slide-ms, 4000ms) linear both; }
+@keyframes slide-timer {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
 /* Тропинка питания: «бегущий» пунктир */
 .path-dash { stroke-dasharray: 2 18; animation: dash 3s linear infinite; }
 @keyframes dash { to { stroke-dashoffset: -40; } }

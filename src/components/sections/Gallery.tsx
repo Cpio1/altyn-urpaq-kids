@@ -2,49 +2,87 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { gallery, hero, roomKeys, tourVideo, type RoomKey } from "@/config/site";
+import { gallery, hero, roomKeys, tourVideo, type GalleryPhoto, type RoomKey } from "@/config/site";
 import { asset } from "@/lib/asset";
 import { useLang } from "@/lib/i18n";
+import { useScrollLock, useSwipe } from "../Modal";
 import { Reveal } from "../Reveal";
 import { SectionTitle } from "../SectionTitle";
 import { Sky, Wave } from "../Sky";
 import { Leaf, Flower, Bird, Mushroom } from "../decor/Forest";
-import { ChevronIcon, CloseIcon, SoundOnIcon } from "../decor/Icons";
+import { ChevronIcon, CloseIcon, ExpandIcon, PauseIcon, PlayIcon, ShrinkIcon, SoundOnIcon } from "../decor/Icons";
 
-type Item = { src: string; small?: string; width: number; height: number; room: RoomKey; focus?: string; alt: string; index: number };
+/** Интервал слайд-шоу в окне помещения. */
+const SLIDE_MS = 4000;
+
+type Room = { key: RoomKey; photos: GalleryPhoto[]; cover: GalleryPhoto };
+
+/** Помещения с фотографиями (пустые не показываются); обложка — всегда первое фото слайд-шоу. */
+const ROOMS: Room[] = roomKeys.flatMap((key) => {
+  const list = gallery.filter((g) => g.room === key);
+  if (list.length === 0) return [];
+  const cover = list.find((g) => g.cover) ?? list[0];
+  return [{ key, cover, photos: [cover, ...list.filter((g) => g !== cover)] }];
+});
 
 /*
- * Большинство фото садика портретные (3:4), поэтому ячейки тоже 3:4 —
- * такие фото не растягиваются и почти не обрезаются (object-cover в той же пропорции).
- * Горизонтальные фото показываются целиком (object-contain) поверх размытой копии
- * того же кадра — без пустых полос и без обрезки.
- * Рамки разной формы (облако, волна, капля, арка, клякса) с белым «кантом»;
- * края у форм неглубокие, чтобы не задевать лица по краям кадра.
- * Лёгкий наклон и «шахматный» сдвиг по вертикали дают живую композицию.
+ * Карточки помещений в стиле «Сказочного леса»: фото-обложка в рамке
+ * неправильной формы (облако, волна, капля, арка, клякса) с цветной «тенью»-кляксой,
+ * лёгкий наклон и «шахматный» сдвиг по вертикали.
+ * Портретные обложки 3:4 стоят в ячейке 3:4 — без растяжения и обрезки;
+ * горизонтальные показываются целиком поверх размытой копии того же кадра.
  */
-// разные рамки: облако, волна, капля, арка, клякса (SVG clip-path из ShapeDefs)
-const SHAPES = ["frame-cloud", "frame-wave", "frame-drop", "frame-arch", "frame-blob"];
-const TILT = [-2, 1.5, -1, 2, -1.5];
-// сдвиг вниз (в % высоты ячейки) для десктопа / планшета и для телефона
-const LIFT_DESKTOP = [0, 7, 2, 8, 0];
-const LIFT_MOBILE = [0, 7, 0, 7];
+const SHAPES = ["frame-cloud", "frame-wave", "frame-drop", "frame-arch", "frame-blob", "frame-wave"];
+const BLOBS = ["blob-a", "blob-c", "blob-e", "blob-b", "blob-f", "blob-d"];
+const TILT = [-2, 1.5, -1, 2, -1.5, 1];
+const LIFT = ["lg:translate-y-0", "lg:translate-y-[6%]", "lg:translate-y-[1%]", "lg:translate-y-[7%]", "lg:translate-y-0", "lg:translate-y-[5%]"];
+const LIFT_MOBILE = ["translate-y-0", "translate-y-[5%]"];
+const ROOM_COLOR: Record<RoomKey, string> = {
+  groups: "bg-sun",
+  play: "bg-peach",
+  bedrooms: "bg-lilac",
+  canteen: "bg-rose",
+  halls: "bg-sky",
+  territory: "bg-moss",
+};
+// число колонок на десктопе зависит от числа помещений (классы — статические для Tailwind)
+const LG_COLS: Record<number, string> = {
+  1: "lg:grid-cols-1",
+  2: "lg:grid-cols-2",
+  3: "lg:grid-cols-3",
+  4: "lg:grid-cols-4",
+  5: "lg:grid-cols-5",
+  6: "lg:grid-cols-6",
+};
 
-/** Сколько колонок (и фото на странице): телефон — 2×2, планшет — 4, десктоп — 5. */
-function useColumns() {
-  const [cols, setCols] = useState(5);
-  useEffect(() => {
-    const lg = window.matchMedia("(min-width: 1024px)");
-    const sm = window.matchMedia("(min-width: 640px)");
-    const on = () => setCols(lg.matches ? 5 : sm.matches ? 4 : 2);
-    on();
-    lg.addEventListener("change", on);
-    sm.addEventListener("change", on);
-    return () => {
-      lg.removeEventListener("change", on);
-      sm.removeEventListener("change", on);
-    };
-  }, []);
-  return cols;
+/** Фото без искажений: портретное — заполняет рамку 3:4, горизонтальное — целиком на размытой подложке. */
+function CoverImage({ p, alt, sizes }: { p: GalleryPhoto; alt: string; sizes: string }) {
+  const small = asset(p.small ?? p.src);
+  const srcSet = p.small ? `${small} ${p.width > p.height ? 800 : 600}w, ${asset(p.src)} ${p.width}w` : undefined;
+  if (p.width > p.height)
+    return (
+      <>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={small} alt="" aria-hidden loading="lazy" decoding="async" className="absolute inset-0 h-full w-full scale-125 object-cover opacity-80 blur-lg" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={small} srcSet={srcSet} sizes={sizes} width={p.width} height={p.height} alt={alt} loading="lazy" decoding="async" className="relative h-full w-full object-contain drop-shadow-[0_6px_10px_rgba(0,0,0,.25)] transition-transform duration-700 group-hover:scale-105" />
+      </>
+    );
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={small}
+      srcSet={srcSet}
+      sizes={sizes}
+      width={p.width}
+      height={p.height}
+      alt={alt}
+      loading="lazy"
+      decoding="async"
+      style={p.focus ? { objectPosition: p.focus } : undefined}
+      className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+    />
+  );
 }
 
 /**
@@ -96,93 +134,232 @@ function TourPlayer({ src, poster }: { src: string; poster: string }) {
   );
 }
 
-/** Фильтр по помещениям: на телефоне — горизонтальная лента, на десктопе — в одну строку. */
-function RoomChips({ room, setRoom }: { room: RoomKey | "all"; setRoom: (r: RoomKey | "all") => void }) {
-  const { t } = useLang();
-  const keys: (RoomKey | "all")[] = ["all", ...roomKeys];
-  const colors = ["bg-leaf-dark text-white", "bg-sun", "bg-peach/80", "bg-lilac", "bg-rose", "bg-sky", "bg-moss"];
-  const shapes = ["blob-a", "blob-c", "blob-e", "blob-b", "blob-f", "blob-d", "pebble"];
-  return (
-    <div className="-mx-4 overflow-x-auto px-4 pb-1 [scrollbar-width:none] lg:mx-0 lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden">
-      <div role="group" aria-label={t.gallery.title} className="mx-auto flex w-max gap-2 lg:flex-wrap lg:justify-center">
-        {keys.map((k, i) => {
-          const on = k === room;
-          return (
-            <button
-              key={k}
-              type="button"
-              onClick={() => setRoom(k)}
-              aria-pressed={on}
-              className={`btn-bouncy ${shapes[i]} h-10 shrink-0 px-4 text-sm font-extrabold whitespace-nowrap transition-colors lg:h-[clamp(2.2rem,4.6vh,2.6rem)] lg:text-[clamp(0.8rem,1.8vh,0.95rem)] ${
-                on ? `${colors[i]} ${i === 0 ? "" : "text-forest"} shadow-[0_8px_16px_-10px_rgba(47,90,42,.9)] ring-[3px] ring-white` : "bg-white/75 text-forest/70 hover:bg-white"
-              }`}
-            >
-              {k === "all" ? t.gallery.all : t.gallery.rooms[k]}
+type FsDocument = Document & { webkitFullscreenEnabled?: boolean; webkitFullscreenElement?: Element | null; webkitExitFullscreen?: () => void };
+type FsElement = HTMLElement & { webkitRequestFullscreen?: () => void };
+const fsElement = () => {
+  const d = document as FsDocument;
+  return document.fullscreenElement ?? d.webkitFullscreenElement ?? null;
+};
+const exitFs = () => {
+  const d = document as FsDocument;
+  if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+  else d.webkitExitFullscreen?.();
+};
+
+/**
+ * Окно помещения: слайд-шоу (каждые 4 секунды), стрелки, счётчик, точки,
+ * полноэкранный режим и свайп на телефоне. Клавиши: ← → — листать, Esc — закрыть.
+ * При prefers-reduced-motion слайд-шоу не запускается само — только по кнопке.
+ */
+function RoomViewer({ room, onClose }: { room: Room; onClose: () => void }) {
+  const { t, lang } = useLang();
+  const { photos } = room;
+  const n = photos.length;
+  const name = t.gallery.rooms[room.key];
+  const color = ROOM_COLOR[room.key];
+
+  const [idx, setIdx] = useState(0);
+  const [playing, setPlaying] = useState(() => n > 1 && !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  // полноэкранный просмотр: окно разворачивается на весь экран браузера и, где это
+  // разрешено, переходит в системный полноэкранный режим (на iPhone его нет — остаётся первый вариант)
+  const [fs, setFs] = useState(false);
+  const fsRef = useRef(false);
+  fsRef.current = fs;
+  const panel = useRef<HTMLDivElement>(null);
+  const closeBtn = useRef<HTMLButtonElement>(null);
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+
+  useScrollLock(true);
+  const go = useCallback((d: number) => setIdx((i) => (i + d + n) % n), [n]);
+  const swipe = useSwipe(() => go(1), () => go(-1));
+
+  // автоматическое слайд-шоу; ручное переключение перезапускает отсчёт
+  useEffect(() => {
+    if (!playing || n < 2) return;
+    const id = window.setTimeout(() => go(1), SLIDE_MS);
+    return () => window.clearTimeout(id);
+  }, [idx, playing, go, n]);
+
+  // соседние фото подгружаются заранее — переключение без задержки
+  useEffect(() => {
+    if (n < 2) return;
+    for (const d of [1, -1]) {
+      const img = new Image();
+      img.src = asset(photos[(idx + d + n) % n].src);
+    }
+  }, [idx, n, photos]);
+
+  // фокус, клавиатура, полноэкранный режим
+  useEffect(() => {
+    const last = document.activeElement as HTMLElement | null;
+    closeBtn.current?.focus({ preventScroll: true });
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !fsElement()) {
+        if (fsRef.current) setFs(false);
+        else closeRef.current();
+      }
+      else if (e.key === "ArrowRight") go(1);
+      else if (e.key === "ArrowLeft") go(-1);
+    };
+    // выход из системного полноэкранного режима (Esc, жест) сворачивает и окно
+    const onFs = () => {
+      if (!fsElement()) setFs(false);
+    };
+    window.addEventListener("keydown", onKey);
+    document.addEventListener("fullscreenchange", onFs);
+    document.addEventListener("webkitfullscreenchange", onFs);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.removeEventListener("fullscreenchange", onFs);
+      document.removeEventListener("webkitfullscreenchange", onFs);
+      if (fsElement()) exitFs();
+      last?.focus?.({ preventScroll: true });
+    };
+  }, [go]);
+
+  const toggleFs = () => {
+    if (fs) {
+      setFs(false);
+      if (fsElement()) exitFs();
+      return;
+    }
+    setFs(true);
+    const d = document as FsDocument;
+    const el = panel.current as FsElement | null;
+    if (!el || !(document.fullscreenEnabled || d.webkitFullscreenEnabled)) return;
+    try {
+      if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+      else el.webkitRequestFullscreen?.();
+    } catch {
+      /* остаётся развёрнутое окно */
+    }
+  };
+
+  const p = photos[idx];
+  const alt = p.alt[lang];
+  const ctrl = "btn-bouncy flex h-11 w-11 shrink-0 items-center justify-center shadow-md";
+
+  const arrows = (cls: string) =>
+    n > 1 && (
+      <>
+        <button type="button" onClick={() => go(-1)} aria-label={t.ui.prev} className={`${ctrl} blob-a bg-sun text-forest ${cls}`}>
+          <ChevronIcon dir="left" className="h-6 w-6" />
+        </button>
+        <button type="button" onClick={() => go(1)} aria-label={t.ui.next} className={`${ctrl} blob-c bg-sun text-forest ${cls}`}>
+          <ChevronIcon className="h-6 w-6" />
+        </button>
+      </>
+    );
+
+  return createPortal(
+    <div
+      className={`lightbox-enter fixed inset-0 z-[70] flex items-center justify-center bg-[#1f2a1a]/80 backdrop-blur-sm ${fs ? "" : "p-2 sm:p-6"}`}
+      onMouseDown={(e) => e.target === e.currentTarget && onClose()}
+    >
+      <div
+        ref={panel}
+        role="dialog"
+        aria-modal="true"
+        aria-label={`${name} · ${n} ${t.gallery.photo}`}
+        className={
+          fs
+            ? "relative flex h-full w-full flex-col bg-[#1f2a1a] p-3 sm:p-5"
+            : "modal-pop relative flex max-h-full w-full max-w-5xl flex-col rounded-[2rem_2.8rem_2.2rem_3rem] bg-cream p-3 shadow-[0_30px_60px_-30px_rgba(0,0,0,.6)] sm:p-5"
+        }
+      >
+        {!fs && (
+          <>
+            <Leaf className="sway pointer-events-none absolute -top-2 left-6 z-10 h-7 w-6" color="#65B849" />
+            <Flower className="sway pointer-events-none absolute -right-1 -bottom-3 z-10 hidden h-9 w-7 sm:block" color="#FF9854" center="#FFD43B" />
+          </>
+        )}
+
+        {/* заголовок: помещение и счётчик */}
+        <div className={`flex min-w-0 items-center gap-2.5 sm:gap-3 sm:pr-14 pr-28`}>
+          <span aria-hidden className={`blob-c h-7 w-7 shrink-0 ${color} ring-[3px] ring-white sm:h-9 sm:w-9`} />
+          <h3 className={`min-w-0 truncate text-lg font-black sm:text-2xl ${fs ? "text-white" : "text-forest"}`}>{name}</h3>
+          <span aria-live={playing ? "off" : "polite"} className="pebble shrink-0 bg-white px-3 py-1 text-sm font-black text-forest tabular-nums shadow-sm">
+            {idx + 1} / {n}
+          </span>
+        </div>
+        <button
+          ref={closeBtn}
+          type="button"
+          onClick={onClose}
+          aria-label={t.ui.close}
+          className={`${ctrl} blob-b absolute top-2 right-2 z-20 bg-white text-forest sm:top-4 sm:right-4`}
+        >
+          <CloseIcon className="h-5 w-5" />
+        </button>
+
+        {/* сцена: фото целиком (object-contain) на размытой копии того же кадра */}
+        <div
+          {...swipe}
+          className={`relative mt-3 touch-pan-y overflow-hidden rounded-[1.4rem_2rem_1.6rem_2.2rem] bg-forest select-none ${
+            fs ? "min-h-0 flex-1" : "h-[min(62svh,40rem)] ring-[5px] ring-white sm:h-[min(64svh,44rem)]"
+          }`}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img key={`bg-${idx}`} src={asset(p.small ?? p.src)} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-xl" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img key={idx} src={asset(p.src)} alt={alt} decoding="async" draggable={false} className="lightbox-img relative h-full w-full object-contain" />
+
+          <div className="pointer-events-none absolute inset-x-0 top-1/2 hidden -translate-y-1/2 justify-between px-3 sm:flex [&>*]:pointer-events-auto">{arrows("")}</div>
+
+          {playing && n > 1 && (
+            <div aria-hidden className="absolute inset-x-0 bottom-0 h-1.5 bg-white/25">
+              <div key={idx} className="slide-timer h-full bg-sun" style={{ ["--slide-ms" as string]: `${SLIDE_MS}ms` }} />
+            </div>
+          )}
+        </div>
+
+        {/* подпись и управление */}
+        <div className="mt-3 flex items-center gap-2 sm:gap-3">
+          {n > 1 && (
+            <button type="button" onClick={() => setPlaying((v) => !v)} aria-label={playing ? t.gallery.pause : t.gallery.play} aria-pressed={playing} className={`${ctrl} blob-d bg-leaf-dark text-white`}>
+              {playing ? <PauseIcon className="h-5 w-5" /> : <PlayIcon className="ml-0.5 h-5 w-5" />}
             </button>
-          );
-        })}
+          )}
+          <div className="flex min-w-0 flex-1 flex-col items-center gap-1.5">
+            <p className={`max-w-full truncate text-center text-sm font-extrabold sm:text-base ${fs ? "text-white" : "text-forest"}`}>{alt}</p>
+            {n > 1 && n <= 12 && (
+              <div className="flex flex-wrap justify-center gap-1.5">
+                {photos.map((ph, i) => (
+                  <button
+                    key={ph.src}
+                    type="button"
+                    onClick={() => setIdx(i)}
+                    aria-label={`${i + 1} / ${n}`}
+                    aria-current={i === idx}
+                    className={`h-2.5 rounded-full transition-all duration-500 ${i === idx ? "w-7 bg-leaf" : "w-2.5 bg-moss hover:bg-leaf/60"}`}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+          <div className="flex gap-2 sm:hidden">{arrows("")}</div>
+          <button type="button" onClick={toggleFs} aria-label={fs ? t.gallery.exitFullscreen : t.gallery.fullscreen} className={`${ctrl} blob-f hidden bg-sky text-forest sm:flex`}>
+            {fs ? <ShrinkIcon className="h-5 w-5" /> : <ExpandIcon className="h-5 w-5" />}
+          </button>
+        </div>
+        <button type="button" onClick={toggleFs} aria-label={fs ? t.gallery.exitFullscreen : t.gallery.fullscreen} className={`${ctrl} blob-f absolute top-2 right-15 z-20 bg-sky text-forest sm:hidden`}>
+          {fs ? <ShrinkIcon className="h-5 w-5" /> : <ExpandIcon className="h-5 w-5" />}
+        </button>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
 export function Gallery() {
-  const { t, lang } = useLang();
-  const cols = useColumns();
+  const { t } = useLang();
   const hasTour = Boolean(tourVideo.src);
-  const [room, setRoomState] = useState<RoomKey | "all">("all");
-
-  const all: Item[] = gallery.map((g, i) => ({ src: g.src, small: g.small, width: g.width, height: g.height, room: g.room, focus: g.focus, alt: g.alt[lang], index: i }));
-  const items = (room === "all" ? all : all.filter((g) => g.room === room)).map((g, i) => ({ ...g, index: i }));
-
-  // телефон: 4 фото (2×2), планшет и десктоп: один ряд; рядом с видео — 2×2
-  const perPage = cols === 2 || hasTour ? 4 : cols;
-  const gridCols = cols === 2 || hasTour ? 2 : cols;
-  const lifts = gridCols === 2 ? LIFT_MOBILE : LIFT_DESKTOP;
-  const pages = Math.max(1, Math.ceil(items.length / perPage));
-  const [page, setPage] = useState(0);
-  const setRoom = (r: RoomKey | "all") => {
-    setRoomState(r);
-    setPage(0);
-  };
-  const safePage = Math.min(page, pages - 1);
-  // последняя страница «добирается» предыдущими фото, чтобы не было пустых ячеек
-  const start = Math.max(0, Math.min(safePage * perPage, items.length - perPage));
-  const visible = items.slice(start, start + perPage);
-
-  const [open, setOpen] = useState<number | null>(null);
-  const lastFocus = useRef<HTMLElement | null>(null);
-  const closeBtn = useRef<HTMLButtonElement>(null);
-
-  const show = (i: number) => {
-    lastFocus.current = document.activeElement as HTMLElement;
-    setOpen(i);
-  };
-  const close = useCallback(() => {
-    setOpen(null);
-    lastFocus.current?.focus();
-  }, []);
-  const step = useCallback((d: number) => setOpen((o) => (o === null ? o : (o + d + items.length) % items.length)), [items.length]);
-
-  useEffect(() => {
-    if (open === null) return;
-    closeBtn.current?.focus();
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") close();
-      if (e.key === "ArrowRight") step(1);
-      if (e.key === "ArrowLeft") step(-1);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = prev;
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [open, close, step]);
-
-  // свайп в лайтбоксе
-  const touchX = useRef<number | null>(null);
+  const [openKey, setOpenKey] = useState<RoomKey | null>(null);
+  const openRoom = ROOMS.find((r) => r.key === openKey) ?? null;
+  const n = ROOMS.length;
+  // десктоп: высота карточки ≤ 34svh (ширина ≤ 25.5svh) — раздел целиком помещается в экран
+  const gridStyle = { ["--gmax" as string]: `calc(${n * 25.5}svh + ${(n - 1) * 1.5}rem)` };
 
   return (
     <section id="gallery" aria-labelledby="gallery-title" className="section section-screen bg-[#DEF3FD] py-14 lg:py-[4vh]">
@@ -197,179 +374,66 @@ export function Gallery() {
       <div className="mx-auto w-full max-w-6xl px-4 lg:px-8">
         <SectionTitle id="gallery-title" title={t.gallery.title} lead={t.gallery.lead} accent="#65C7F7" />
 
-        <div className="mt-5 lg:mt-[2.4vh]">
-          <RoomChips room={room} setRoom={setRoom} />
-        </div>
+        {n > 0 && (
+          <div className={hasTour ? "mt-6 grid items-center gap-8 lg:mt-[3vh] lg:grid-cols-[1.25fr_1fr] lg:gap-10" : "mt-7 lg:mt-[3.5vh]"}>
+            {hasTour && tourVideo.src && <TourPlayer src={tourVideo.src} poster={tourVideo.poster ?? hero.image} />}
 
-        <div className={hasTour ? "mt-6 grid items-center gap-8 lg:mt-[3vh] lg:grid-cols-[1.35fr_1fr] lg:gap-10" : ""}>
-        {hasTour && tourVideo.src && <TourPlayer src={tourVideo.src} poster={tourVideo.poster ?? hero.image} />}
-        <div>
-        {items.length === 0 ? (
-          <div key={room} className="gal-in mx-auto mt-6 flex max-w-md rounded-[2rem_3rem_2.2rem_3.2rem] flex-col items-center gap-2 bg-white/80 px-6 py-8 text-center lg:mt-[3vh]">
-            <Mushroom className="w-10" />
-            <p className="text-lg font-black text-forest">{t.gallery.roomSoon}</p>
-          </div>
-        ) : (
-        <>
-        <Reveal className={`relative ${hasTour ? "" : "mt-6 lg:mt-[3vh]"}`}>
-          <Bird className="arc-fly absolute -top-8 right-[8%] w-9 lg:w-10" />
-          <Leaf className="sway absolute -bottom-3 -left-1 z-10 w-5 lg:w-6" />
-          <Flower className="sway-alt absolute -right-1 -bottom-4 z-10 w-6" color="#FFD43B" center="#FF9854" />
-          <Mushroom className="absolute -bottom-3 left-[40%] z-10 hidden w-8 lg:block" />
+            <Reveal className="relative">
+              <Bird className="arc-fly absolute -top-9 right-[8%] w-9 lg:w-10" />
+              <Leaf className="sway absolute -bottom-2 -left-1 z-10 w-5 lg:w-6" />
+              <Flower className="sway-alt absolute -right-1 -bottom-3 z-10 w-6" color="#FFD43B" center="#FF9854" />
+              <Mushroom className="absolute -bottom-3 left-[46%] z-10 hidden w-8 lg:block" />
 
-          <ul
-            className={`mx-auto grid w-full gap-3 pb-4 ${
-              hasTour
-                ? "max-w-[46svh] grid-cols-2 sm:gap-4 sm:pb-6 lg:max-w-[min(100%,40svh)] lg:gap-4"
-                : "max-w-[46svh] grid-cols-2 sm:max-w-none sm:grid-cols-4 sm:gap-4 sm:pb-6 lg:max-w-[calc(50svh*3.6)] lg:grid-cols-5 lg:gap-5 lg:pb-7"
-            }`}
-            aria-live="polite"
-          >
-            {visible.map((item, i) => (
-              <li
-                key={`${room}-${start}-${item.index}`}
-                className="gal-in min-w-0"
-                style={{ translate: `0 ${lifts[i % lifts.length]}%`, animationDelay: `${i * 70}ms` }}
+              <ul
+                style={gridStyle}
+                className={`mx-auto grid w-full max-w-md grid-cols-2 gap-x-5 gap-y-7 pb-5 sm:max-w-2xl sm:grid-cols-3 sm:gap-x-7 ${
+                  hasTour ? "lg:max-w-none lg:grid-cols-3 lg:gap-x-5 lg:gap-y-6" : `${LG_COLS[n]} lg:max-w-[var(--gmax)] lg:gap-x-6 lg:pb-[3vh]`
+                }`}
               >
-                <button
-                  type="button"
-                  onClick={() => show(item.index)}
-                  aria-label={item.alt}
-                  style={{ rotate: `${TILT[(item.index + i) % TILT.length]}deg` }}
-                  className="group shape-shadow relative block w-full transition-transform duration-500 ease-[cubic-bezier(.34,1.56,.64,1)] hover:-translate-y-1.5 hover:scale-[1.03] focus-visible:-translate-y-1.5"
-                >
-                  <div className={`frame ${SHAPES[item.index % SHAPES.length]} aspect-[3/4] w-full`}>
-                    <div className={`frame-in ${SHAPES[item.index % SHAPES.length]} relative bg-moss`}>
-                      {item.width > item.height ? (
-                        <>
-                          {/* размытая подложка из того же фото: заполняет ячейку 3:4 */}
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={asset(item.small ?? item.src)}
-                            alt=""
-                            aria-hidden
-                            loading="lazy"
-                            decoding="async"
-                            className="absolute inset-0 h-full w-full scale-125 object-cover opacity-80 blur-lg"
-                          />
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={asset(item.src)}
-                            srcSet={item.small ? `${asset(item.small)} 800w, ${asset(item.src)} ${item.width}w` : undefined}
-                            sizes="(min-width: 1024px) 220px, (min-width: 640px) 25vw, 50vw"
-                            width={item.width}
-                            height={item.height}
-                            alt=""
-                            loading="lazy"
-                            decoding="async"
-                            className="relative h-full w-full object-contain drop-shadow-[0_6px_10px_rgba(0,0,0,.25)] transition-transform duration-700 group-hover:scale-105"
-                          />
-                        </>
-                      ) : (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={asset(item.src)}
-                          srcSet={item.small ? `${asset(item.small)} 600w, ${asset(item.src)} ${item.width}w` : undefined}
-                          sizes="(min-width: 1024px) 220px, (min-width: 640px) 25vw, 50vw"
-                          width={item.width}
-                          height={item.height}
-                          alt=""
-                          loading="lazy"
-                          decoding="async"
-                          style={item.focus ? { objectPosition: item.focus } : undefined}
-                          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-                        />
-                      )}
-                      <span className="pointer-events-none absolute inset-x-0 bottom-[7%] mx-auto hidden w-max max-w-[86%] translate-y-2 truncate rounded-full bg-cream/95 px-3 py-1 text-xs font-extrabold text-forest opacity-0 shadow-sm transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 sm:block">
-                        {item.alt}
-                      </span>
-                    </div>
-                  </div>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </Reveal>
-
-        <div className="mt-4 flex flex-col items-center gap-2 lg:mt-[2.4vh]">
-          {pages > 1 && (
-            <div className="flex items-center gap-3">
-              <button type="button" onClick={() => setPage((p) => (p - 1 + pages) % pages)} aria-label={t.ui.prev} className="btn-bouncy blob-b flex h-10 w-10 items-center justify-center bg-white text-forest shadow-sm">
-                <ChevronIcon dir="left" className="h-5 w-5" />
-              </button>
-              <div className="flex gap-1.5">
-                {Array.from({ length: pages }).map((_, p) => (
-                  <button
-                    key={p}
-                    type="button"
-                    onClick={() => setPage(p)}
-                    aria-label={`${t.ui.page} ${p + 1}`}
-                    aria-current={p === safePage}
-                    className={`h-3 rounded-full transition-all duration-500 ${p === safePage ? "w-8 bg-leaf" : "w-3 bg-moss hover:bg-leaf/60"}`}
-                  />
-                ))}
-              </div>
-              <button type="button" onClick={() => setPage((p) => (p + 1) % pages)} aria-label={t.ui.more} className="btn-bouncy blob-d flex h-10 w-10 items-center justify-center bg-leaf-dark text-white shadow-sm">
-                <ChevronIcon className="h-5 w-5" />
-              </button>
-            </div>
-          )}
-        </div>
-        </>
+                {ROOMS.map((r, i) => {
+                  const name = t.gallery.rooms[r.key];
+                  const count = `${r.photos.length} ${t.gallery.photo}`;
+                  return (
+                    <li key={r.key} className={`gal-in min-w-0 ${LIFT_MOBILE[i % 2]} sm:translate-y-0 ${hasTour ? "" : LIFT[i % LIFT.length]}`} style={{ animationDelay: `${i * 80}ms` }}>
+                      <button
+                        type="button"
+                        onClick={() => setOpenKey(r.key)}
+                        aria-haspopup="dialog"
+                        aria-label={`${name}: ${count}. ${t.gallery.open}`}
+                        className="group relative block w-full transition-transform duration-500 ease-[cubic-bezier(.34,1.56,.64,1)] hover:-translate-y-1.5 focus-visible:-translate-y-1.5"
+                      >
+                        <div className="relative" style={{ rotate: `${TILT[i % TILT.length]}deg` }}>
+                          {/* цветная клякса-«тень» за фото */}
+                          <div aria-hidden className={`${BLOBS[i % BLOBS.length]} ${ROOM_COLOR[r.key]} absolute -inset-[4%] translate-x-[5%] translate-y-[5%] transition-transform duration-500 group-hover:translate-x-[7%] group-hover:translate-y-[7%]`} />
+                          <div className="shape-shadow relative">
+                            <div className={`frame ${SHAPES[i % SHAPES.length]} aspect-[3/4] w-full`}>
+                              <div className={`frame-in ${SHAPES[i % SHAPES.length]} relative bg-moss`}>
+                                <CoverImage p={r.cover} alt="" sizes="(min-width: 1024px) 200px, (min-width: 640px) 30vw, 50vw" />
+                              </div>
+                            </div>
+                          </div>
+                          <span aria-hidden className="pebble absolute -top-2 -right-1 bg-white px-2.5 py-1 text-xs font-black whitespace-nowrap text-forest shadow-md">
+                            {count}
+                          </span>
+                        </div>
+                        <span
+                          className={`relative mx-auto -mt-3 block w-fit max-w-full rounded-full ${ROOM_COLOR[r.key]} px-3 py-1.5 text-center text-[0.8rem] leading-tight font-black text-forest shadow-[0_8px_16px_-10px_rgba(47,90,42,.9)] ring-[3px] ring-white sm:text-sm lg:text-[clamp(0.78rem,1.75vh,0.95rem)]`}
+                        >
+                          {name}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </Reveal>
+          </div>
         )}
-        </div>
-        </div>
+
+        {n > 0 && <p className="mx-auto mt-3 w-fit max-w-full rounded-full bg-white/75 px-4 py-1.5 text-center text-sm font-extrabold text-forest/80 lg:mt-[1.5vh]">{t.gallery.hint}</p>}
       </div>
 
-      {/* Полноэкранный просмотр */}
-      {open !== null &&
-        createPortal(
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={items[open].alt}
-          className="lightbox-enter fixed inset-0 z-[60] flex items-center justify-center bg-[#1f2a1a]/85 p-3 backdrop-blur-sm sm:p-8"
-          onClick={(e) => e.target === e.currentTarget && close()}
-          onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
-          onTouchEnd={(e) => {
-            if (touchX.current === null) return;
-            const dx = e.changedTouches[0].clientX - touchX.current;
-            if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1);
-            touchX.current = null;
-          }}
-        >
-          {/* соседние фото подгружаются заранее — переключение без задержки */}
-          <link rel="preload" as="image" href={asset(items[(open + 1) % items.length].src)} />
-          <link rel="preload" as="image" href={asset(items[(open - 1 + items.length) % items.length].src)} />
-          <figure key={open} className="lightbox-img relative flex max-h-full w-full max-w-5xl flex-col items-center">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={asset(items[open].src)}
-              alt={items[open].alt}
-              decoding="async"
-              className="block h-auto max-h-[78svh] w-auto max-w-full rounded-[2rem] bg-moss object-contain ring-4 ring-white/90"
-            />
-            <figcaption className="mt-3 rounded-full bg-cream px-4 py-1.5 text-center text-sm font-extrabold text-forest">
-              {items[open].alt} · {open + 1}/{items.length}
-            </figcaption>
-          </figure>
-
-          <button ref={closeBtn} type="button" onClick={close} aria-label={t.ui.close} className="btn-bouncy blob-b absolute top-3 right-3 flex h-12 w-12 items-center justify-center bg-cream text-forest sm:top-5 sm:right-5">
-            <CloseIcon className="h-6 w-6" />
-          </button>
-          {items.length > 1 && (
-            <>
-              <button type="button" onClick={() => step(-1)} aria-label={t.ui.prev} className="btn-bouncy blob-a absolute bottom-4 left-4 flex h-12 w-12 items-center justify-center bg-sun text-forest sm:top-1/2 sm:bottom-auto sm:left-5 sm:-translate-y-1/2">
-                <ChevronIcon dir="left" className="h-6 w-6" />
-              </button>
-              <button type="button" onClick={() => step(1)} aria-label={t.ui.next} className="btn-bouncy blob-c absolute right-4 bottom-4 flex h-12 w-12 items-center justify-center bg-sun text-forest sm:top-1/2 sm:right-5 sm:bottom-auto sm:-translate-y-1/2">
-                <ChevronIcon className="h-6 w-6" />
-              </button>
-            </>
-          )}
-        </div>,
-          document.body,
-        )}
+      {openRoom && <RoomViewer room={openRoom} onClose={() => setOpenKey(null)} />}
       <Wave color="#EEE4FC" />
     </section>
   );

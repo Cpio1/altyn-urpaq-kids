@@ -64,3 +64,24 @@ export const ExternalIcon = ({ className }: P) => (
     <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5" />
   </svg>
 );
+export const ExpandIcon = ({ className }: P) => (
+  <svg {...base} viewBox="0 0 24 24" className={className}>
+    <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+  </svg>
+);
+export const ShrinkIcon = ({ className }: P) => (
+  <svg {...base} viewBox="0 0 24 24" className={className}>
+    <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" />
+  </svg>
+);
+export const PlayIcon = ({ className }: P) => (
+  <svg aria-hidden focusable={false} viewBox="0 0 24 24" className={className} fill="currentColor">
+    <path d="M8 5.5v13a1 1 0 001.5.9l10-6.5a1 1 0 000-1.7l-10-6.5A1 1 0 008 5.5z" />
+  </svg>
+);
+export const PauseIcon = ({ className }: P) => (
+  <svg aria-hidden focusable={false} viewBox="0 0 24 24" className={className} fill="currentColor">
+    <rect x="6" y="5" width="4" height="14" rx="1.4" />
+    <rect x="14" y="5" width="4" height="14" rx="1.4" />
+  </svg>
+);

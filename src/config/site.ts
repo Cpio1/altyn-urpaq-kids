@@ -67,45 +67,75 @@ export const hero = {
  * room   — помещение: groups (групповые), play (игровые), bedrooms (спальни),
  *          canteen (столовая), halls (залы для занятий), territory (территория)
  * focus  — необязательно: какую часть фото держать в кадре (CSS object-position)
- * Порядок в массиве = порядок в галерее.
+ * cover  — фото-обложка карточки помещения (если не указано — первое фото помещения)
+ * Порядок в массиве = порядок фото в слайд-шоу помещения (обложка всегда первая).
+ * Помещение без фотографий на сайте не показывается.
  * ------------------------------------------------------------- */
 /** Помещения для раздела «Обзор детского сада». */
 export const roomKeys = ["groups", "play", "bedrooms", "canteen", "halls", "territory"] as const;
 export type RoomKey = (typeof roomKeys)[number];
 
-export type GalleryPhoto = { src: string; small?: string; width: number; height: number; room: RoomKey; focus?: string; alt: Localized };
+export type GalleryPhoto = { src: string; small?: string; width: number; height: number; room: RoomKey; focus?: string; cover?: boolean; alt: Localized };
+type PhotoOpts = { cover?: boolean; focus?: string };
 
-const photo = (name: string, width: number, height: number, room: RoomKey, alt: Localized, focus?: string): GalleryPhoto => ({
+/** Фото из public/gallery/ (полный размер) и public/gallery/sm/ (облегчённая копия). */
+const photo = (name: string, width: number, height: number, room: RoomKey, alt: Localized, opts: PhotoOpts = {}): GalleryPhoto => ({
   src: `/gallery/${name}`,
   small: `/gallery/sm/${name}`,
   width,
   height,
   room,
-  focus,
   alt,
+  ...opts,
+});
+
+/**
+ * Фото из любой папки public/: оригинал лежит в <dir>/, для сайта используются
+ * уменьшенные копии <dir>/lg/ (1600 px по длинной стороне) и <dir>/sm/ (800 px).
+ * width/height — размеры копии из lg/.
+ */
+const photoIn = (dir: string, name: string, width: number, height: number, room: RoomKey, alt: Localized, opts: PhotoOpts = {}): GalleryPhoto => ({
+  src: `${dir}/lg/${name}`,
+  small: `${dir}/sm/${name}`,
+  width,
+  height,
+  room,
+  alt,
+  ...opts,
 });
 
 export const gallery: GalleryPhoto[] = [
-  photo("image20.jpeg", 960, 1280, "territory", { ru: "Здание детского сада", kz: "Балабақша ғимараты" }),
-  photo("image1.jpeg", 960, 1280, "groups", { ru: "Праздник в группе", kz: "Топтағы мереке" }),
-  photo("image14.jpeg", 1280, 960, "play", { ru: "Яркая игровая комната", kz: "Жарқын ойын бөлмесі" }),
-  photo("image7.jpeg", 960, 1280, "groups", { ru: "Учимся писать", kz: "Жазуды үйренеміз" }),
-  photo("image11.jpeg", 960, 1280, "groups", { ru: "Учебный класс", kz: "Оқу сыныбы" }),
-  photo("image4.jpeg", 960, 1280, "play", { ru: "Игровой уголок", kz: "Ойын бұрышы" }),
-  photo("image9.jpeg", 1200, 1600, "halls", { ru: "Тренировка по таэквондо", kz: "Таэквондо жаттығуы" }),
-  photo("image13.jpeg", 960, 1280, "bedrooms", { ru: "Уютная спальня", kz: "Жайлы жатын бөлме" }),
-  photo("image3.jpeg", 960, 1280, "groups", { ru: "Национальный уголок «Ұлттық бұрыш»", kz: "«Ұлттық бұрыш»" }),
-  photo("image18.jpeg", 960, 1280, "groups", { ru: "Групповая комната", kz: "Топ бөлмесі" }),
-  photo("image8.jpeg", 960, 1280, "play", { ru: "Строим из конструктора", kz: "Конструктордан құрастырамыз" }),
-  photo("image15.jpeg", 1280, 960, "play", { ru: "Комната для занятий", kz: "Сабақ бөлмесі" }),
+  // Групповые комнаты
+  photo("image18.jpeg", 960, 1280, "groups", { ru: "Групповая комната", kz: "Топ бөлмесі" }, { cover: true }),
   photo("image5.jpeg", 960, 1280, "groups", { ru: "Светлая групповая комната", kz: "Жарық топ бөлмесі" }),
-  photo("image10.jpeg", 1200, 1600, "halls", { ru: "Растяжка на занятии спортом", kz: "Спорт сабағында созылу" }),
   photo("image16.jpeg", 960, 1280, "groups", { ru: "Просторный класс", kz: "Кең сынып" }),
-  photo("image17.jpeg", 960, 1280, "bedrooms", { ru: "Спальня для дневного сна", kz: "Түскі ұйқыға арналған жатын бөлме" }),
-  photo("image2.jpeg", 960, 1280, "groups", { ru: "Праздничный стол готов", kz: "Мерекелік дастарқан дайын" }),
+  photo("image11.jpeg", 960, 1280, "groups", { ru: "Учебный класс", kz: "Оқу сыныбы" }),
   photo("image19.jpeg", 960, 1280, "groups", { ru: "Класс для развивающих занятий", kz: "Дамытушы сабақтар сыныбы" }),
-  photo("image12.jpeg", 1280, 960, "bedrooms", { ru: "Спальня младшей группы", kz: "Кіші топтың жатын бөлмесі" }),
+  photo("image3.jpeg", 960, 1280, "groups", { ru: "Национальный уголок «Ұлттық бұрыш»", kz: "«Ұлттық бұрыш»" }),
+  photo("image7.jpeg", 960, 1280, "groups", { ru: "Учимся писать", kz: "Жазуды үйренеміз" }),
+  photo("image1.jpeg", 960, 1280, "groups", { ru: "Праздник в группе", kz: "Топтағы мереке" }),
+  photo("image2.jpeg", 960, 1280, "groups", { ru: "Праздничный стол готов", kz: "Мерекелік дастарқан дайын" }),
+  // Игровые комнаты
+  photo("image4.jpeg", 960, 1280, "play", { ru: "Игровой уголок", kz: "Ойын бұрышы" }, { cover: true }),
+  photo("image14.jpeg", 1280, 960, "play", { ru: "Яркая игровая комната", kz: "Жарқын ойын бөлмесі" }),
+  photo("image15.jpeg", 1280, 960, "play", { ru: "Комната для занятий", kz: "Сабақ бөлмесі" }),
+  photo("image8.jpeg", 960, 1280, "play", { ru: "Строим из конструктора", kz: "Конструктордан құрастырамыз" }),
   photo("image6.jpeg", 960, 1280, "play", { ru: "Игрушки и развивающие игры", kz: "Ойыншықтар мен дамытушы ойындар" }),
+  // Спальни
+  photoIn("/images/bedrooms", "bedroom2.jpeg", 1200, 1600, "bedrooms", { ru: "Просторная спальня", kz: "Кең жатын бөлме" }, { cover: true }),
+  photoIn("/images/bedrooms", "bedroom3.jpeg", 1200, 1600, "bedrooms", { ru: "Спальня с яркими кроватками", kz: "Жарқын төсектері бар жатын бөлме" }),
+  photoIn("/images/bedrooms", "bedroom1.jpeg", 1200, 1600, "bedrooms", { ru: "Светлая спальня", kz: "Жарық жатын бөлме" }),
+  photo("image13.jpeg", 960, 1280, "bedrooms", { ru: "Уютная спальня", kz: "Жайлы жатын бөлме" }),
+  photo("image17.jpeg", 960, 1280, "bedrooms", { ru: "Спальня для дневного сна", kz: "Түскі ұйқыға арналған жатын бөлме" }),
+  photo("image12.jpeg", 1280, 960, "bedrooms", { ru: "Спальня младшей группы", kz: "Кіші топтың жатын бөлмесі" }),
+  // Столовая
+  photoIn("/gallery", "kitchen.jpeg", 1200, 1600, "canteen", { ru: "Столовая", kz: "Асхана" }, { cover: true }),
+  // Залы для занятий
+  photo("image9.jpeg", 1200, 1600, "halls", { ru: "Тренировка по таэквондо", kz: "Таэквондо жаттығуы" }, { cover: true }),
+  photo("image10.jpeg", 1200, 1600, "halls", { ru: "Растяжка на занятии спортом", kz: "Спорт сабағында созылу" }),
+  // Территория
+  photo("image20.jpeg", 960, 1280, "territory", { ru: "Здание детского сада", kz: "Балабақша ғимараты" }, { cover: true }),
+  photoIn("/gallery", "image22.jpeg", 1600, 1200, "territory", { ru: "Ворота детского сада ALTYN URPAQ", kz: "ALTYN URPAQ балабақшасының қақпасы" }),
   photo("image21.jpeg", 960, 1280, "territory", { ru: "Зелёный двор и беседка", kz: "Жасыл аула мен шатыр" }),
 ];
 
