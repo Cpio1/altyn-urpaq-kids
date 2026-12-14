@@ -79,6 +79,14 @@ export const documents = [
 2. Settings → Pages → Source: **GitHub Actions**.
 3. Workflow `.github/workflows/deploy.yml` соберёт и опубликует сайт.
 
-basePath выбирается автоматически:
-- `https://<user>.github.io/<repo>/` — basePath `/<repo>`;
-- собственный домен — добавьте файл `public/CNAME` с доменом (например `altynurpaq.kz`), basePath станет пустым.
+basePath выбирается автоматически по фактическому адресу публикации
+(шаг `actions/configure-pages` читает настройки Settings → Pages → Custom domain):
+- домен не указан → `https://<user>.github.io/<repo>/`, basePath `/<repo>`;
+- указан собственный домен (`altyn-urpaq.edu.kz`) → basePath пустой, ресурсы грузятся от корня.
+
+Файл `public/CNAME` на выбор basePath не влияет. При деплое через GitHub Actions
+домен задаётся только в настройках Pages.
+
+**После включения или отключения собственного домена в настройках Pages
+перезапустите деплой**: Actions → Deploy to GitHub Pages → Run workflow.
+Само изменение настроек сайт не пересобирает.
