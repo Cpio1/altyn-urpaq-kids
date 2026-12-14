@@ -25,8 +25,8 @@ export const site = {
   },
   whatsapp: "https://wa.me/77001012210",
   instagram: {
-    handle: "altyn_urpag_almaty",
-    url: "https://www.instagram.com/altyn_urpag_almaty/",
+    handle: "altyn__urpaq__almaty",
+    url: "https://www.instagram.com/altyn__urpaq__almaty/",
   },
 
   hours: "08:00–18:30",
